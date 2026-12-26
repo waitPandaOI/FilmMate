@@ -1,0 +1,68 @@
+# 在 GitHub 的 Windows 机器上出安装包：Actions 页面点「Run workflow」，跑完在 Artifacts 里下 zip。
+#
+# 为什么不在本机交叉编译：Flutter 桌面端不支持交叉编译，Windows 的 exe 必须在 Windows 上构建。
+#
+# 产物：dist/最忙场务-<版本>-windows-x64.zip（解压后双击 FilmMate.exe 就能用）。
+name: Windows 构建
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: 取代码
+        uses: actions/checkout@v4
+
+      - name: 装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: 确认 Flutter 版本
+        run: flutter --version
+
+      - name: 准备静态 FFmpeg（随包分发，必须不依赖 DLL）
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ 'User-Agent' = 'FilmMate-ci' }
+          $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest' -Headers $headers
+          # 只认 win64 的 gpl 静态包（名字里带 shared 的是共享构建，拷走 exe 跑不起来）
+          $asset = $rel.assets |
+            Where-Object { $_.name -match '^ffmpeg-n\d+(\.\d+)?-latest-win64-gpl(-[\d.]+)?\.zip$' } |
+            Select-Object -First 1
+          if (-not $asset) {
+            $asset = $rel.assets |
+              Where-Object { $_.name -like '*win64-gpl*.zip' -and $_.name -notlike '*shared*' } |
+              Select-Object -First 1
+          }
+          if (-not $asset) { throw '在 BtbN/FFmpeg-Builds 的最新发布里没找到 win64-gpl 静态包' }
+          Write-Host "下载 $($asset.name)"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile ffmpeg.zip
+          Expand-Archive -Path ffmpeg.zip -DestinationPath ffmpeg-build -Force
+          $bin = Get-ChildItem ffmpeg-build -Recurse -Directory -Filter bin | Select-Object -First 1
+          if (-not $bin) { throw '解压后没找到 bin 目录' }
+          tools\prepare_ffmpeg_windows.ps1 -Source $bin.FullName
+
+      - name: 取依赖
+        run: flutter pub get
+
+      - name: 构建并打包
+        shell: pwsh
+        run: tools\package_windows.ps1 -Build
+
+      - name: 上传安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: 最忙场务-windows-x64
+          path: dist/*.zip
+          if-no-files-found: error

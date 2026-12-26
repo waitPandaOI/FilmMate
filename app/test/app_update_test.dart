@@ -13,11 +13,11 @@ import 'package:path/path.dart' as p;
 Map<String, Object?> versionFile({
   String latest = '5.6.0',
   String? min,
-  Object? download = 'https://feige177.com/feijian/#download',
+  Object? download = 'https://example.com/feijian/#download',
   List<Object?> notes = const ['封面页加了检查更新'],
   Map<String, Object?>? platforms,
 }) => {
-  'format': 'feijian-version/0.1',
+  'format': 'changwu-version/0.1',
   'latest': latest,
   'released': '2026-12-20',
   'minSupported': ?min,
@@ -27,36 +27,40 @@ Map<String, Object?> versionFile({
 };
 
 void main() {
+  // 信任域跟着版本文件地址走：测试里把版本文件放在自己的域名上，正式包里默认留空（不做应用内更新）。
+  setUpAll(() => AppUpdate.versionUrl = 'https://example.com/changwu/version.json');
+  tearDownAll(() => AppUpdate.versionUrl = AppUpdate.buildVersionUrl);
+
   group('版本文件解析', () {
     test('正常文件；按平台取 latest / download', () {
       final info = UpdateInfo.parse(
         versionFile(
           platforms: {
-            'windows': {'latest': '5.5.0', 'download': 'https://www.feige177.com/feijian/win'},
+            'windows': {'latest': '5.5.0', 'download': 'https://www.example.com/feijian/win'},
           },
         ),
         platform: 'macos',
       )!;
       expect(info.latest, '5.6.0');
-      expect(info.download, 'https://feige177.com/feijian/#download');
+      expect(info.download, 'https://example.com/feijian/#download');
       expect(info.notes, ['封面页加了检查更新']);
       final win = UpdateInfo.parse(
         versionFile(
           platforms: {
-            'windows': {'latest': '5.5.0', 'download': 'https://www.feige177.com/feijian/win'},
+            'windows': {'latest': '5.5.0', 'download': 'https://www.example.com/feijian/win'},
           },
         ),
         platform: 'windows',
       )!;
       expect(win.latest, '5.5.0');
-      expect(win.download, 'https://www.feige177.com/feijian/win');
+      expect(win.download, 'https://www.example.com/feijian/win');
     });
 
     test('Mac 的两种芯片各拿各的安装包；没有自己那份时不拿另一种的', () {
       expect(AppUpdate.macPlatform(Abi.macosArm64), 'macos');
       expect(AppUpdate.macPlatform(Abi.macosX64), 'macos-intel');
       Map<String, Object?> one(String name) => {
-        'package': {'url': 'https://github.com/s840207702/feijian/$name.zip', 'size': 100, 'sha256': 'a' * 64},
+        'package': {'url': 'https://github.com/${AppUpdate.githubOwner}/feijian/$name.zip', 'size': 100, 'sha256': 'a' * 64},
       };
       final both = versionFile(platforms: {'macos': one('arm64'), 'macos-intel': one('intel')});
       expect(UpdateInfo.parse(both, platform: 'macos')!.package!.url, endsWith('/arm64.zip'));
@@ -76,27 +80,27 @@ void main() {
 
     test('下载地址只认非哥网站的 https，其余换成落地页', () {
       String dl(Object? url) => UpdateInfo.parse(versionFile(download: url), platform: 'macos')!.download;
-      expect(dl('https://feige177.com/feijian/#download'), 'https://feige177.com/feijian/#download');
-      expect(dl('https://pan.feige177.com/x'), 'https://pan.feige177.com/x');
-      expect(dl('http://feige177.com/feijian/'), AppUpdate.downloadPage);
-      expect(dl('https://feige177.com.evil.cn/'), AppUpdate.downloadPage);
-      expect(dl('https://evilfeige177.com/'), AppUpdate.downloadPage);
-      expect(dl('https://a@feige177.com/'), AppUpdate.downloadPage);
+      expect(dl('https://example.com/feijian/#download'), 'https://example.com/feijian/#download');
+      expect(dl('https://pan.example.com/x'), 'https://pan.example.com/x');
+      expect(dl('http://example.com/feijian/'), AppUpdate.downloadPage);
+      expect(dl('https://example.com.evil.cn/'), AppUpdate.downloadPage);
+      expect(dl('https://evilexample.com/'), AppUpdate.downloadPage);
+      expect(dl('https://a@example.com/'), AppUpdate.downloadPage);
       expect(dl('file:///etc/passwd'), AppUpdate.downloadPage);
       expect(dl(null), AppUpdate.downloadPage);
     });
 
     test('安装包只认非哥网站、或和版本文件放在一起的；三样缺一样就当没有', () {
-      const source = 'https://feige177.com/feijian/version.json';
+      const source = 'https://example.com/feijian/version.json';
       final sha = 'a' * 64;
       UpdatePackage? pkg(Object? json, {String from = source}) => UpdatePackage.parse(json, source: from);
-      final ok = {'url': 'https://dl.feige177.com/feijian/x.zip', 'size': 100, 'sha256': sha};
-      expect(pkg(ok)!.url, 'https://dl.feige177.com/feijian/x.zip');
+      final ok = {'url': 'https://dl.example.com/feijian/x.zip', 'size': 100, 'sha256': sha};
+      expect(pkg(ok)!.url, 'https://dl.example.com/feijian/x.zip');
       for (final bad in [
         'https://evil.cn/x.zip',
-        'http://feige177.com/x.zip',
-        'https://feige177.com.evil.cn/x.zip',
-        'https://a@feige177.com/x.zip',
+        'http://example.com/x.zip',
+        'https://example.com.evil.cn/x.zip',
+        'https://a@example.com/x.zip',
         'file:///tmp/x.zip',
         'x.zip',
       ]) {
@@ -117,7 +121,7 @@ void main() {
     test('整包可以放自己的 GitHub 发布页，别人的不认', () {
       String? url(String u) => UpdateInfo.parse(
         {
-          'format': 'feijian-version/0.1',
+          'format': 'changwu-version/0.1',
           'latest': '5.6.0',
           'platforms': {
             'macos': {
@@ -126,16 +130,16 @@ void main() {
           },
         },
         platform: 'macos',
-        source: 'https://feige177.com/feijian/version.json',
+        source: 'https://example.com/feijian/version.json',
       )!.package?.url;
-      const mine = 'https://github.com/s840207702/feijian/releases/download/v5.6.0/feijian-5.6.0-macos.zip';
+      const mine = 'https://github.com/${AppUpdate.githubOwner}/FilmMate/releases/download/v5.6.0/FilmMate-5.6.0-macos.zip';
       expect(url(mine), mine);
       for (final bad in [
         'https://github.com/other/feijian/releases/download/v1/x.zip',
-        'https://github.com/s840207702/../other/x.zip',
-        'https://github.com.evil.cn/s840207702/x.zip',
-        'http://github.com/s840207702/x.zip',
-        'https://a@github.com/s840207702/x.zip',
+        'https://github.com/${AppUpdate.githubOwner}/../other/x.zip',
+        'https://github.com.evil.cn/waitpanda/x.zip',
+        'http://github.com/${AppUpdate.githubOwner}/x.zip',
+        'https://a@github.com/${AppUpdate.githubOwner}/x.zip',
       ]) {
         expect(url(bad), isNull, reason: bad);
       }
@@ -199,7 +203,7 @@ void main() {
       final u = make();
       expect(await u.check(), UpdateCheckResult.available);
       expect(u.hasUpdate, isTrue);
-      expect(userAgent, 'feijian/5.5.0 (macos)', reason: '只带版本号和平台');
+      expect(userAgent, 'FilmMate/5.5.0 (macos)', reason: '只带版本号和平台');
       final again = make();
       expect(again.hasUpdate, isFalse, reason: '还没读到版本信息');
       await again.checkOnLaunch();

@@ -1,5 +1,5 @@
 name: feijian
-description: 非丨剪 —— 面向短视频创作的剪辑辅助工具（Windows / macOS / iOS / Android）。
+description: 最忙场务 —— 面向短视频创作的剪辑辅助工具（Windows / macOS / iOS / Android）。
 publish_to: 'none'
 version: 5.56.2+132
 resolution: workspace
@@ -48,6 +48,5 @@ flutter:
     - assets/yunjing/
     - assets/icons/
     - assets/brand/
-    - assets/platform/
     # 本地语音识别的断句模型（silero-vad，MIT，630KB）；识别和标点模型第一次用时下载。
     - assets/asr/

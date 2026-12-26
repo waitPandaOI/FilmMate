@@ -46,7 +46,7 @@ TidyMedia? tidyMediaOf(String path) {
   return null;
 }
 
-/// 传到一半的临时文件（隔空投送、浏览器、LocalSend 下载中的）、非剪正在写的和系统文件：不算。
+/// 传到一半的临时文件（隔空投送、浏览器、LocalSend 下载中的）、最忙场务正在写的和系统文件：不算。
 bool tidyIgnored(String name) {
   final n = name.toLowerCase();
   return n.startsWith('.') ||

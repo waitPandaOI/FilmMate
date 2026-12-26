@@ -24,18 +24,18 @@ Transcript _transcript(List<String> lines) {
 void main() {
   group('常用词纠正表', () {
     test('解析：等号、箭头、几种错法、只写一个词', () {
-      final t = parseWordTable('分剪、飞剪=非剪\n辉哥 → 非哥\n豆包电脑版\n# 注释\n他=它\n=空\n');
-      expect(t.corrections, {'分剪': '非剪', '飞剪': '非剪', '辉哥': '非哥'}, reason: '单个字的规则不收');
-      expect(t.terms, ['非剪', '非哥', '豆包电脑版', '它']);
+      final t = parseWordTable('分剪、飞剪=最忙场务\n辉哥 → 非哥\n豆包电脑版\n# 注释\n他=它\n=空\n');
+      expect(t.corrections, {'分剪': '最忙场务', '飞剪': '最忙场务', '辉哥': '非哥'}, reason: '单个字的规则不收');
+      expect(t.terms, ['最忙场务', '非哥', '豆包电脑版', '它']);
       expect(parseWordTable('').isEmpty, isTrue);
     });
 
     test('替换：时间不动，标点留在最后一个字上，记下改了哪些', () {
-      final (out, fixes) = applyCorrections(_words('大家好，我是辉哥。今天用分剪'), parseWordTable('辉哥=非哥\n分剪=非剪').corrections);
-      expect(out.map((w) => w.text + w.punct).join(), '大家好，我是非哥。今天用非剪');
+      final (out, fixes) = applyCorrections(_words('大家好，我是辉哥。今天用分剪'), parseWordTable('辉哥=非哥\n分剪=最忙场务').corrections);
+      expect(out.map((w) => w.text + w.punct).join(), '大家好，我是非哥。今天用最忙场务');
       expect(out[5].start, closeTo(1.0, 1e-9));
       expect(out[6].breakAfter, 2);
-      expect(fixes.map((f) => '${f.from}→${f.to}'), ['辉哥→非哥', '分剪→非剪']);
+      expect(fixes.map((f) => '${f.from}→${f.to}'), ['辉哥→非哥', '分剪→最忙场务']);
       expect(fixes.first.time, closeTo(1.0, 1e-9));
     });
 
@@ -76,10 +76,10 @@ void main() {
   group('AI 校对', () {
     test('提示词：带编号的字幕，口播稿和常用词选填', () {
       final t = _transcript(['大家好', '我是辉哥']);
-      final m = proofreadMessages(t.lines, script: ' 大家好，我是非哥。 ', terms: ['非剪', '非哥']);
+      final m = proofreadMessages(t.lines, script: ' 大家好，我是非哥。 ', terms: ['最忙场务', '非哥']);
       expect(m.first.role, 'system');
       expect(m.first.content, contains('拿不准的不改'));
-      expect(m.last.content, '【常用词】\n非剪、非哥\n\n【口播稿】\n大家好，我是非哥。\n\n【字幕】\n[1] 大家好\n[2] 我是辉哥');
+      expect(m.last.content, '【常用词】\n最忙场务、非哥\n\n【口播稿】\n大家好，我是非哥。\n\n【字幕】\n[1] 大家好\n[2] 我是辉哥');
       expect(proofreadMessages(t.lines).last.content, '【字幕】\n[1] 大家好\n[2] 我是辉哥');
     });
 
@@ -142,11 +142,11 @@ void main() {
 
     test('口播稿里原样有的词：字数差一个字也可以', () {
       final t = _transcript(['打开飞一剪看看']);
-      const fix = ProofreadFix(line: 1, from: '飞一剪', to: '非剪');
+      const fix = ProofreadFix(line: 1, from: '飞一剪', to: '最忙场务');
       expect(applyProofread(t, const [fix]).applied, isEmpty);
-      final r = applyProofread(t, const [fix], script: '打开非剪，看看。');
-      expect(r.transcript.lines.single.text, '打开非剪看看');
-      expect(r.transcript.lines.single.words.map((w) => w.text).join(), '打开非剪看看');
+      final r = applyProofread(t, const [fix], script: '打开最忙场务，看看。');
+      expect(r.transcript.lines.single.text, '打开最忙场务看看');
+      expect(r.transcript.lines.single.words.map((w) => w.text).join(), '打开最忙场务看看');
       expect(r.transcript.lines.single.words[3].end, closeTo(t.lines.single.words[4].end, 1e-9));
     });
 

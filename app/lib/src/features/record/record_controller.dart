@@ -98,7 +98,7 @@ enum RecordPhase { idle, countdown, recording, paused }
 
 /// 麦克风用不了的原因。
 enum MicTrouble {
-  denied('还没允许非剪用麦克风', '在系统设置里打开，回来就能录'),
+  denied('还没允许最忙场务用麦克风', '在系统设置里打开，回来就能录'),
   none('没有找到麦克风', '插上或连上以后会自动出现'),
   failed('麦克风打不开', '可能正被别的软件占着，换一个试试');
 

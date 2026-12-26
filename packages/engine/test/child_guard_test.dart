@@ -8,7 +8,7 @@ import 'dart:isolate';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-/// 非剪没了，它启动的程序也要没。另起一个 Dart 程序扮成非剪，看它启动的 ping 还在不在。
+/// 最忙场务没了，它启动的程序也要没。另起一个 Dart 程序扮成最忙场务，看它启动的 ping 还在不在。
 void main() {
   Future<bool> alive(int pid) async {
     final r = await Process.run('tasklist', ['/FI', 'PID eq $pid', '/FO', 'CSV', '/NH']);

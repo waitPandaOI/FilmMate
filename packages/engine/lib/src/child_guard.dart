@@ -5,13 +5,13 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 
-/// 让 [process]（连同它再启动的程序）跟着非剪一起结束：正常关掉、闪退、被任务管理器结束都算。
+/// 让 [process]（连同它再启动的程序）跟着最忙场务一起结束：正常关掉、闪退、被任务管理器结束都算。
 ///
-/// Windows 不会替我们收：非剪关掉后，正在出片的 ffmpeg 还在后台跑，占着电脑、留下没写完的视频（2026-12-17 实测）。
-/// 做法是放进一个“作业对象”，它唯一的句柄在非剪手里，非剪一没，系统就把里面的程序全部结束。
+/// Windows 不会替我们收：最忙场务关掉后，正在出片的 ffmpeg 还在后台跑，占着电脑、留下没写完的视频（2026-12-17 实测）。
+/// 做法是放进一个“作业对象”，它唯一的句柄在最忙场务手里，最忙场务一没，系统就把里面的程序全部结束。
 /// macOS 退出时由 AppDelegate 收，这里什么都不做。
 ///
-/// 只给干活的程序用。更新时换新版的那个小程序、打开的网页和文件夹要活得比非剪久，不能放进来。
+/// 只给干活的程序用。更新时换新版的那个小程序、打开的网页和文件夹要活得比最忙场务久，不能放进来。
 void endWithApp(Process process) {
   if (!Platform.isWindows) return;
   final job = _job;
@@ -24,7 +24,7 @@ void endWithApp(Process process) {
   k.close(h);
 }
 
-/// 和 [Process.run] 一样跑完拿结果，只是跟着非剪一起结束（5.54.6：读关键帧、运镜预览、解压模型原来漏了）。
+/// 和 [Process.run] 一样跑完拿结果，只是跟着最忙场务一起结束（5.54.6：读关键帧、运镜预览、解压模型原来漏了）。
 Future<ProcessResult> runWithApp(
   String executable,
   List<String> arguments, {
@@ -62,7 +62,7 @@ final _kernel = () {
   );
 }();
 
-/// 作业对象的句柄，一直开着，非剪退出时由系统关。建不了时为 0（照旧运行，只是不能跟着结束）。
+/// 作业对象的句柄，一直开着，最忙场务退出时由系统关。建不了时为 0（照旧运行，只是不能跟着结束）。
 final int _job = () {
   final k = _kernel;
   final job = k.create(nullptr, nullptr);

@@ -1,5 +1,5 @@
 name: feijian_workspace
-description: 非丨剪 5.0 工作区根目录（Dart pub workspace）。在这里执行一次 `flutter pub get` 即可解析所有包。
+description: 最忙场务 5.0 工作区根目录（Dart pub workspace）。在这里执行一次 `flutter pub get` 即可解析所有包。
 publish_to: none
 
 environment:

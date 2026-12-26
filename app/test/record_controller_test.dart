@@ -446,7 +446,7 @@ void main() {
       expect(free.leftoverCount, 2, reason: '自由录音认全部，正开着的两个面板不算');
     });
 
-    test('别的非剪正占着的不碰', () async {
+    test('别的最忙场务正占着的不碰', () async {
       final d = await left('take_busy');
       final holder = await Process.start('python3', [
         '-c',

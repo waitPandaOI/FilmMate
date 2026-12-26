@@ -15,7 +15,7 @@ class FfmpegBinaries {
   /// 查找顺序：
   ///
   /// 1. 环境变量 `FEIJIAN_FFMPEG_DIR`（开发调试用）；
-  /// 2. 程序所在目录：Windows 是 `feijian.exe` 旁边，macOS 是 `Feijian.app/Contents/MacOS`。
+  /// 2. 程序所在目录：Windows 是 `FilmMate.exe` 旁边，macOS 是 `FilmMate.app/Contents/MacOS`。
   ///    打包脚本会把 ffmpeg 放到这里；
   /// 3. 系统 PATH。注意 macOS 从访达启动的程序拿不到终端里的 PATH，所以正式包必须内置。
   static FfmpegBinaries locate({

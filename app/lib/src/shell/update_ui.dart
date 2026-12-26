@@ -11,11 +11,12 @@ import '../theme.dart';
 import '../widgets/fj_dialog.dart';
 import '../widgets/focus_tap.dart';
 
-/// 打开下载页（网站上的非剪落地页），由用户自己下载新版安装。
-Future<void> openDownloadPage([String? url]) => launchUrl(
-  Uri.parse(url ?? AppUpdate.instance?.downloadUrl ?? AppUpdate.downloadPage),
-  mode: LaunchMode.externalApplication,
-);
+/// 打开下载页，由用户自己下载新版安装。改版后没配自己的下载页时什么也不做。
+Future<void> openDownloadPage([String? url]) async {
+  final target = url ?? AppUpdate.instance?.downloadUrl ?? AppUpdate.downloadPage;
+  if (target.isEmpty) return;
+  await launchUrl(Uri.parse(target), mode: LaunchMode.externalApplication);
+}
 
 /// 写在窗口标题后面的一句；没什么要说时为 null。
 String? updateHint(AppUpdater updater) => switch (updater.phase) {
@@ -60,7 +61,7 @@ class _UpdateDialog extends StatelessWidget {
           UpdatePhase.idle when !updater.canInstall => (
             '有新版本 $version',
             Icons.rocket_launch_outlined,
-            const _Line('会打开非剪的网页，下载后换上，设置都在。'),
+            const _Line('会打开最忙场务的下载页，下载后换上，设置都在。'),
             [FjAction.secondary('以后再说', close), web],
           ),
           UpdatePhase.idle => (

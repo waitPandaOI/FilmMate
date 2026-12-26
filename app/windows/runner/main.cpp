@@ -11,7 +11,7 @@
 
 namespace {
 
-// AI 在后台调用非剪（见 app/lib/src/agent/agent_main.dart）。
+// AI 在后台调用最忙场务（见 app/lib/src/agent/agent_main.dart）。
 bool ForAgent(const std::vector<std::string>& args) {
   return std::any_of(args.begin(), args.end(), [](const std::string& a) {
     return a == "--mcp" || a == "--call" || a == "--tools";

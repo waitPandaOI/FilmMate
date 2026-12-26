@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'agent_args.dart';
 import 'agent_job.dart';
 
-/// MCP 服务（本机，走标准输入输出，一行一条 JSON-RPC）：AI 工具把非剪当小程序启动，问有哪些工具、调哪个。
+/// MCP 服务（本机，走标准输入输出，一行一条 JSON-RPC）：AI 工具把最忙场务当小程序启动，问有哪些工具、调哪个。
 ///
 /// * 一次只做一件，后来的排队（导出本来就吃满电脑，几件一起只会更慢）；
 /// * 多数 AI 工具等一会儿没回音就当失败（Codex 是 60 秒），所以到 [waitLimit] 还没做完就先回“还在做”，
@@ -39,7 +39,7 @@ class AgentServer {
   static const waitTool = 'wait_job';
 
   static const instructions =
-      '非丨剪：装在用户这台电脑上的视频小工具箱，转换、分割、混剪、去停顿去口误、多机位对齐、字幕、水印、手机壳、运镜、整理、'
+      '最忙场务：装在用户这台电脑上的视频小工具箱，转换、分割、混剪、去停顿去口误、多机位对齐、字幕、水印、手机壳、运镜、整理、'
       '音频处理、发布前审片都在本机完成。\n'
       '- 路径都写完整路径，可以给文件，也可以给文件夹（连子文件夹一起处理）。\n'
       '- 原文件不动，成品另存。没指定 output_dir 就放在软件里设的位置（多半是桌面）。\n'
@@ -96,7 +96,7 @@ class AgentServer {
           _reply(id, {
             'protocolVersion': protocolVersions.contains(want) ? want : protocolVersions.first,
             'capabilities': {'tools': <String, Object?>{}},
-            'serverInfo': {'name': 'feijian', 'title': '非丨剪', 'version': version.isEmpty ? '0' : version},
+            'serverInfo': {'name': 'changwu', 'title': '最忙场务', 'version': version.isEmpty ? '0' : version},
             'instructions': instructions,
           });
         case 'ping':

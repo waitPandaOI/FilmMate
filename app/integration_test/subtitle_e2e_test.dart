@@ -73,9 +73,9 @@ void main() {
     expect(engine.isAvailable, isTrue, reason: engine.unavailableReason);
 
     // 合成语音 → m4a（字幕页支持的格式）
-    const sentence = '大家好，我是非哥，今天教大家用非剪提取字幕。';
+    const sentence = '大家好，我是非哥，今天教大家用最忙场务提取字幕。';
     final speech = await synthesizeSpeech(sentence, outDir, macVoice: 'Eddy (中文（中国大陆）)');
-    final m4a = p.join(outDir.path, '非剪语音.m4a');
+    final m4a = p.join(outDir.path, '最忙场务语音.m4a');
     final conv = await engine.executor!.run(['-y', '-i', speech, '-c:a', 'aac', m4a]);
     expect(conv.ok, isTrue, reason: conv.log);
 
@@ -99,8 +99,8 @@ void main() {
 
     final exportDir = Directory(saveDir).listSync().whereType<Directory>().single;
     expect(p.basename(exportDir.path), startsWith('非丨已提取_'));
-    final srt = File(p.join(exportDir.path, '非剪语音.srt')).readAsStringSync();
-    final txt = File(p.join(exportDir.path, '非剪语音.txt')).readAsStringSync();
+    final srt = File(p.join(exportDir.path, '最忙场务语音.srt')).readAsStringSync();
+    final txt = File(p.join(exportDir.path, '最忙场务语音.txt')).readAsStringSync();
     // ignore: avoid_print
     print('识别结果：$txt');
     expect(srt, startsWith('1\n00:00:0'));
@@ -116,7 +116,7 @@ void main() {
     await tester.tap(find.text('校对'));
     await tester.pumpAndSettle();
     await shot('subtitle_6_proofread_empty');
-    await tester.enterText(find.byKey(const Key('proofread-words')), '分剪、飞剪=非剪\n辉哥=非哥');
+    await tester.enterText(find.byKey(const Key('proofread-words')), '分剪、飞剪=最忙场务\n辉哥=非哥');
     await tester.pump(const Duration(milliseconds: 300));
     if (_aiCli.isNotEmpty) {
       // 用本机命令行助手真跑 AI 校对。
@@ -124,14 +124,14 @@ void main() {
       await page.debugController.proofread.setAiEnabled(true);
       await tester.tap(find.text('取消'));
       await tester.pumpAndSettle();
-      await page.debugController.proofread.setWordsText('分剪、飞剪=非剪\n辉哥=非哥');
+      await page.debugController.proofread.setWordsText('分剪、飞剪=最忙场务\n辉哥=非哥');
       await tester.tap(find.text('校对'));
       await tester.pumpAndSettle();
     }
     await shot('subtitle_7_proofread_filled');
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();
-    expect(page.debugController.proofread.table.corrections, {'分剪': '非剪', '飞剪': '非剪', '辉哥': '非哥'});
+    expect(page.debugController.proofread.table.corrections, {'分剪': '最忙场务', '飞剪': '最忙场务', '辉哥': '非哥'});
 
     // 对稿：先拖口播稿（海报上出现标签），再拖声音。
     if (_audio.isNotEmpty && _script.isNotEmpty) {

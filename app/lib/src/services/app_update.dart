@@ -18,13 +18,13 @@ import 'app_settings.dart';
 ///   "latest": "5.6.0",
 ///   "released": "2026-12-20",
 ///   "minSupported": "5.0.0",
-///   "download": "https://feige177.com/feijian/#download",
+///   "download": "https://example.com/changwu/#download",
 ///   "notes": ["新增……", "修好……"],
 ///   "platforms": {
 ///     "windows": {
 ///       "latest": "5.5.0",
 ///       "package": { "url": "https://github.com/…/feijian-5.5.0-windows-x64.zip", "size": 164700000, "sha256": "…" },
-///       "patch": { "url": "https://download.feige177.com/…", "size": 5100000, "sha256": "…", "from": ["5.4.0"] }
+///       "patch": { "url": "https://download.example.com/…", "size": 5100000, "sha256": "…", "from": ["5.4.0"] }
 ///     }
 ///   }
 /// }
@@ -62,11 +62,12 @@ class UpdateInfo {
 
   /// 解析版本文件；格式不对返回 null（当作没查到，不打扰用户）。
   ///
-  /// [source] 是版本文件自己的地址：安装包除了非哥网站，也可以和版本文件放在同一个地方。
-  static UpdateInfo? parse(Object? json, {required String platform, String source = AppUpdate.versionUrl}) {
+  /// [source] 是版本文件自己的地址：安装包除了自己的站点，也可以和版本文件放在同一个地方。
+  static UpdateInfo? parse(Object? json, {required String platform, String? source}) {
+    source ??= AppUpdate.versionUrl;
     if (json is! Map) return null;
     final format = json['format'];
-    if (format is! String || !format.startsWith('feijian-version/')) return null;
+    if (format is! String || !format.startsWith('changwu-version/')) return null;
     final override = json['platforms'] is Map ? (json['platforms'] as Map)[platform] : null;
     final local = override is Map ? override : const {};
     final latest = local['latest'] ?? json['latest'];
@@ -89,28 +90,30 @@ class UpdateInfo {
     );
   }
 
-  /// 只打开非哥网站上的 https 地址；别的一律换成落地页的下载区。
+  /// 只打开自己站点上的 https 地址；别的一律换成落地页的下载区。
   static String safeDownloadUrl(Object? url) {
     if (url is! String) return AppUpdate.downloadPage;
     final uri = Uri.tryParse(url);
     return uri != null && _ours(uri) ? uri.toString() : AppUpdate.downloadPage;
   }
 
-  /// 整个安装包放在自己的 GitHub 发布页（免费）。
+  /// 整个安装包放在自己的 GitHub 发布页（免费）。GitHub 的路径大小写不敏感，这里也按小写比。
   static bool _ourGithub(Uri uri) =>
       uri.scheme == 'https' &&
       uri.userInfo.isEmpty &&
       uri.host.toLowerCase() == 'github.com' &&
       uri.port == 443 &&
-      uri.pathSegments.firstOrNull == 's840207702';
+      uri.pathSegments.firstOrNull?.toLowerCase() == AppUpdate.githubOwner.toLowerCase();
 
+  /// 只认自己在 [AppUpdate.versionUrl] 里配的那个站（以及它的子域）；没配时谁都不认。
   static bool _ours(Uri uri) {
+    final base = Uri.tryParse(AppUpdate.versionUrl)?.host.toLowerCase() ?? '';
+    if (base.isEmpty) return false;
     final host = uri.host.toLowerCase();
-    return uri.scheme == 'https' && uri.userInfo.isEmpty && (host == 'feige177.com' || host.endsWith('.feige177.com'));
+    return uri.scheme == 'https' && uri.userInfo.isEmpty && (host == base || host.endsWith('.$base'));
   }
-
   Map<String, Object?> toJson() => {
-    'format': 'feijian-version/0.1',
+    'format': 'changwu-version/0.1',
     'latest': latest,
     'download': download,
     'released': ?released,
@@ -182,18 +185,25 @@ class AppUpdate extends ChangeNotifier {
     HttpFetcher? fetcher,
     AppSettings? settings,
     DateTime Function()? now,
-    this.url = versionUrl,
-  }) : platform = platform ?? currentPlatform(),
+    String? url,
+  }) : url = url ?? versionUrl,
+       platform = platform ?? currentPlatform(),
        _fetcher = fetcher ?? HttpFetcher(timeout: const Duration(seconds: 8)),
        _settings = settings ?? AppSettings.instance,
        _now = now ?? DateTime.now;
 
-  /// 试更新流程时用 `--dart-define=FEIJIAN_UPDATE_URL=…` 打一个连本机的包；正式包不带，只认网站。
-  static const versionUrl = String.fromEnvironment(
-    'FEIJIAN_UPDATE_URL',
-    defaultValue: 'https://feige177.com/feijian/version.json',
-  );
-  static const downloadPage = 'https://feige177.com/feijian/#download';
+  /// 构建时注入的版本文件地址。改版后不做应用内自动更新，默认留空：启动时不联网查版本，也不会连任何第三方网站。
+  /// 以后要启用，用 `--dart-define=CHANGWU_UPDATE_URL=…` 打一个连自己的包。
+  static const buildVersionUrl = String.fromEnvironment('CHANGWU_UPDATE_URL', defaultValue: '');
+
+  /// 运行时用的版本文件地址（默认等于构建时注入的那个；测试里会换成临时服务）。
+  static String versionUrl = buildVersionUrl;
+
+  /// 新版下载页；留空时不打开任何网页（改版后由客服发新版给客户）。
+  static const downloadPage = '';
+
+  /// 自己的 GitHub 账号或组织名：整包可以放在这个账号的发布页上，别人的不认。
+  static const githubOwner = 'waitPandaOI';
 
   /// 自动检查的间隔。
   static const interval = Duration(hours: 20);
@@ -258,9 +268,10 @@ class AppUpdate extends ChangeNotifier {
     _checking = true;
     notifyListeners();
     try {
+      if (url.isEmpty) return UpdateCheckResult.failed;
       final res = await _fetcher.get(
         url,
-        headers: {'user-agent': 'feijian/$currentVersion ($platform)', 'cache-control': 'no-cache'},
+        headers: {'user-agent': 'FilmMate/$currentVersion ($platform)', 'cache-control': 'no-cache'},
       );
       if (res.statusCode != 200 || res.bytes.length > maxBytes) return UpdateCheckResult.failed;
       final info = UpdateInfo.parse(jsonDecode(utf8.decode(res.bytes)), platform: platform, source: url);

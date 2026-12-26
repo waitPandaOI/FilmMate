@@ -140,7 +140,7 @@ class _ModelSettingsDialogState extends State<_ModelSettingsDialog> with Widgets
     });
   }
 
-  /// 从浏览器、终端回到非剪：马上重新看一眼装好、登录好了没有。
+  /// 从浏览器、终端回到最忙场务：马上重新看一眼装好、登录好了没有。
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) unawaited(_recheck());

@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = feijian
+PRODUCT_NAME = FilmMate
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.feige177.feijian
+PRODUCT_BUNDLE_IDENTIFIER = com.waitpanda.changwu
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.feige177. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.waitpanda. All rights reserved.

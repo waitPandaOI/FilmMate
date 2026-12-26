@@ -9,7 +9,7 @@ import 'package:path/path.dart' as p;
 
 /// 一次录音的临时文件夹（5.53.0）：里面是边录边写的 `take_N.pcm`、一份写着补在哪里的 `session.json` 和一把锁。
 ///
-/// 锁由开着的非剪占着，软件退出、被强制结束时系统自动松开：下次打开录音面板，没人占着的就是上次没存的，能找回来。
+/// 锁由开着的最忙场务占着，软件退出、被强制结束时系统自动松开：下次打开录音面板，没人占着的就是上次没存的，能找回来。
 class RecordSession {
   RecordSession._(this.dir, this._lock);
 
@@ -99,7 +99,7 @@ class RecordSession {
     }
   }
 
-  /// 没有别的非剪占着。
+  /// 没有别的最忙场务占着。
   static Future<bool> _free(Directory dir) async {
     final file = File(p.join(dir.path, 'lock'));
     if (!file.existsSync()) return true;

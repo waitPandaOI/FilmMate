@@ -247,7 +247,7 @@ void main() {
       expect(parseTidyAdvice('{"folder":"待删"}')!.folder, '待删 2', reason: 'AI 起的名也一样');
     });
 
-    test('非剪正在写的临时文件不算', () => expect(tidyIgnored('${writingPrefix}a1b2.mp4'), isTrue));
+    test('最忙场务正在写的临时文件不算', () => expect(tidyIgnored('${writingPrefix}a1b2.mp4'), isTrue));
 
     test('文件夹名去掉不能用的字', () {
       expect(tidyCleanFolder('工具箱/6.0:上线?'), '工具箱 6.0 上线');

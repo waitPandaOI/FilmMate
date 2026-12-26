@@ -628,7 +628,7 @@ class TidyScanner {
   }
 
   void _saveCache(Map<String, Map<String, Object?>> cache) {
-    // 另一个地方（AI 工具、另开的非剪）可能也写过：把那边新读的并进来，不把它盖掉。
+    // 另一个地方（AI 工具、另开的最忙场务）可能也写过：把那边新读的并进来，不把它盖掉。
     for (final MapEntry(:key, :value) in _loadCache().entries) {
       final mine = cache[key];
       if (mine == null) {

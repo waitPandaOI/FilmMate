@@ -87,16 +87,16 @@ VS_VERSION_INFO VERSIONINFO
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
-        // 简体中文、Unicode：任务管理器和“属性”里显示“非丨剪”。
+        // 简体中文、Unicode：任务管理器和“属性”里显示“最忙场务”。
         BLOCK "080404b0"
         BEGIN
-            VALUE "CompanyName", "非哥" "\0"
-            VALUE "FileDescription", "非丨剪" "\0"
+            VALUE "CompanyName", "waitpanda" "\0"
+            VALUE "FileDescription", "最忙场务" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "feijian" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 非哥" "\0"
-            VALUE "OriginalFilename", "feijian.exe" "\0"
-            VALUE "ProductName", "非丨剪" "\0"
+            VALUE "InternalName", "FilmMate" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 waitpanda" "\0"
+            VALUE "OriginalFilename", "FilmMate.exe" "\0"
+            VALUE "ProductName", "最忙场务" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

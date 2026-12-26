@@ -124,7 +124,7 @@ class YunjingController extends ChangeNotifier {
   final AppSettings? settings;
   final String Function() _outputBase;
 
-  /// 这个窗口自己的工作目录（录屏小图、方案）：每个开着的非剪各用各的，关页面时整个删掉（审查 R17）。
+  /// 这个窗口自己的工作目录（录屏小图、方案）：每个开着的最忙场务各用各的，关页面时整个删掉（审查 R17）。
   final Directory _work;
   final bool _ownsWork;
 
@@ -199,7 +199,7 @@ class YunjingController extends ChangeNotifier {
   /// 不能用时给用户看的原因；能用时为 null。
   String? get unavailableReason {
     if (!Platform.isMacOS && !Platform.isWindows) return '运镜只有 Mac 和 Windows 版';
-    if (locateBinary() == null) return '没找到运镜小程序，请重新安装非丨剪';
+    if (locateBinary() == null) return '没找到运镜小程序，请重新安装最忙场务';
     return engine.unavailableReason;
   }
 
@@ -693,7 +693,7 @@ class _Failed implements Exception {
 /// 运镜放临时文件的根目录（示例图在这里；各窗口的工作目录是它下面的 `run_<进程号>`）。
 String yunjingTempRoot() => p.join(Directory.systemTemp.path, 'feijian_yunjing');
 
-/// 清掉已经退出的非剪留下的 `run_<进程号>`，以及 5.46.5 以前直接放在根目录、放了一天以上的小图和方案。
+/// 清掉已经退出的最忙场务留下的 `run_<进程号>`，以及 5.46.5 以前直接放在根目录、放了一天以上的小图和方案。
 /// 还开着的（进程号还在）一律不动，根目录本身也不删。
 Future<void> sweepStaleYunjingRuns({String? root}) async {
   final dir = Directory(root ?? yunjingTempRoot());

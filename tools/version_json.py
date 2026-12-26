@@ -6,7 +6,7 @@
     --full-url https://github.com/…/releases/download/v5.51.0 \
     --note '第一条更新说明' --note '第二条' [--min 5.49.0] \
     --base 旧版的整包.zip [--base 再旧一版的整包.zip …] \
-    dist/非丨剪-5.51.0-macos-M芯片.zip dist/非丨剪-5.51.0-macos-Intel.zip dist/非丨剪-5.51.0-windows-x64.zip
+    dist/最忙场务-5.51.0-macos-M芯片.zip dist/最忙场务-5.51.0-macos-Intel.zip dist/最忙场务-5.51.0-windows-x64.zip
 
 在 dist/发版-<版本>/ 里放好：
   GitHub/       整包，名字换成英文（GitHub 会去掉中文），传到 --full-url 那个发布页
@@ -40,7 +40,7 @@ NAMES = {'macos-M芯片': 'macos-arm64', 'macos-Intel': 'macos-intel', 'windows-
 
 
 def name_of(path):
-    m = re.fullmatch(r'非丨剪-(\d+\.\d+\.\d+)-(.+)\.zip', unicodedata.normalize('NFC', path.name))
+    m = re.fullmatch(r'最忙场务-(\d+\.\d+\.\d+)-(.+)\.zip', unicodedata.normalize('NFC', path.name))
     if not m or m[2] not in NAMES:
         sys.exit(f'文件名认不出来：{path.name}')
     return m[1], NAMES[m[2]]
@@ -82,7 +82,7 @@ def make_patch(full, bases, version, out):
         for rel, e in new.items()
         if 'sha256' in e and any(old.get(rel, {}).get('sha256') != e['sha256'] for old in olds)
     }
-    manifest = {'format': 'feijian-update/0.1', 'version': version, 'files': list(new.values())}
+    manifest = {'format': 'changwu-update/0.1', 'version': version, 'files': list(new.values())}
     with zipfile.ZipFile(full) as src, zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.writestr('manifest.json', json.dumps(manifest, ensure_ascii=False, separators=(',', ':')))
         for info in src.infolist():
@@ -105,7 +105,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('zips', nargs='+', type=pathlib.Path, help='新版的整包')
     a.add_argument('--full-url', required=True, help='整包放在哪（GitHub 发布页的下载地址）')
-    a.add_argument('--patch-url', default='https://download.feige177.com/feijian', help='小包放在哪')
+    a.add_argument('--patch-url', default='https://example.com/changwu', help='小包放在哪（换成自己的地址）')
     a.add_argument('--base', action='append', default=[], type=pathlib.Path, help='旧版的整包，可以写几次')
     a.add_argument('--max-patch-mb', type=float, default=40)
     a.add_argument('--note', action='append', default=[])
@@ -137,7 +137,7 @@ def main():
     platforms = {}
     for z in a.zips:
         plat = name_of(z)[1]
-        full = out / 'GitHub' / f'feijian-{version}-{plat}.zip'
+        full = out / 'GitHub' / f'FilmMate-{version}-{plat}.zip'
         shutil.copyfile(z, full)
         platforms[PLATFORMS[plat]] = p = {'latest': version, 'package': entry(full, a.full_url)}
         olds = bases.get(plat)
@@ -145,7 +145,7 @@ def main():
             print(f'{plat}：整包 {full.stat().st_size / 1e6:.0f} MB；没给 --base，不打小包')
             continue
         (out / '小包').mkdir(exist_ok=True)
-        patch = out / '小包' / f'feijian-{version}-{plat}-update.zip'
+        patch = out / '小包' / f'FilmMate-{version}-{plat}-update.zip'
         changed = make_patch(z, olds.values(), version, patch)
         mb = patch.stat().st_size / 1e6
         said = f'{plat}：整包 {full.stat().st_size / 1e6:.0f} MB，小包 {mb:.1f} MB（{len(changed)} 个文件）'
@@ -165,7 +165,7 @@ def main():
                 sys.exit(f'没给 {name} 的包：一起给，或者用 --keep 带上原来的 version.json')
             platforms[name] = kept
     info = {
-        'format': 'feijian-version/0.1',
+        'format': 'changwu-version/0.1',
         'latest': version,
         'released': datetime.date.today().isoformat(),
         'notes': a.note,

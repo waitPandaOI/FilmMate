@@ -24,7 +24,7 @@ abstract class SecretStore {
 }
 
 class KeychainSecretStore implements SecretStore {
-  static const service = 'com.feige177.feijian.model-key';
+  static const service = 'com.waitpanda.changwu.model-key';
 
   @override
   Future<String?> read(String account) async {

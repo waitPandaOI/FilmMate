@@ -95,7 +95,7 @@ class _ProofreadDialogState extends State<_ProofreadDialog> {
               style: const TextStyle(fontSize: 14.5, height: 1.5, color: FjInk.title),
               cursorColor: FjColors.purple,
               decoration: const InputDecoration.collapsed(
-                hintText: '分剪、飞剪=非剪\n辉哥=非哥',
+                hintText: '一行一条，写“几种错写法=对写法”\n例如：分剪、飞剪=分镜',
                 hintStyle: TextStyle(fontSize: 14.5, height: 1.5, color: Color(0xFFB4B9C2)),
               ),
             ),

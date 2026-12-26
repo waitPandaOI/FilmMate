@@ -196,7 +196,7 @@ void main() {
         '下载完成',
         rows: [
           (Icons.movie_outlined, '标题', '普通人用AI做App怎么收全球的钱？一张国内卡全搞定 ' * 6),
-          (Icons.folder_open_outlined, '保存位置', '/Users/someone/Movies/非剪/字幕保存/${'很长的文件夹名字' * 12}'),
+          (Icons.folder_open_outlined, '保存位置', '/Users/someone/Movies/最忙场务/字幕保存/${'很长的文件夹名字' * 12}'),
         ],
       ),
     );

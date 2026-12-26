@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../services/app_updater.dart';
 import '../theme.dart';
@@ -14,21 +13,6 @@ class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, required this.onStart});
 
   final VoidCallback onStart;
-
-  // 与非哥工具箱网站（tools-box 的 src/utils/followPlatforms.js）一致：顺序、链接、提示文字都照网站。
-  static const _platforms = [
-    _Platform(
-      '去抖音关注',
-      'assets/platform/douyin.png',
-      'https://www.douyin.com/user/MS4wLjABAAAAK9MpBWTPOfLlQLEtZ6O6tRtdFtoyGxAMNT6nuizwhhA?from_tab_name=main',
-    ),
-    // 视频号主页不能分享链接，用一条视频的分享链接代替：电脑上打开后扫码。
-    _Platform('去视频号关注', 'assets/platform/channels.png', 'https://weixin.qq.com/sph/ApBIKri1TF'),
-    // 公众号没有可直接关注的网页：打开这篇带公众号名片的文章，点名片即可关注。
-    _Platform('去公众号关注', 'assets/platform/wechat.png', 'https://mp.weixin.qq.com/s/DT3eZ82-WumQiEJJPZopTA'),
-    _Platform('去 B 站关注', 'assets/platform/bilibili.png', 'https://space.bilibili.com/197829704'),
-    _Platform('去小红书关注', 'assets/platform/xiaohongshu.png', 'https://xhslink.com/m/A2OnzhJj70b'),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +47,7 @@ class WelcomeScreen extends StatelessWidget {
                       height: 51,
                       child: Center(
                         child: Text(
-                          '非丨剪',
+                          '最忙场务',
                           style: TextStyle(
                             fontSize: 36,
                             fontWeight: FontWeight.bold,
@@ -77,7 +61,7 @@ class WelcomeScreen extends StatelessWidget {
                     const SizedBox(
                       height: 23,
                       child: Center(
-                        child: Text('愿天下小白享受黑科技的快乐', style: TextStyle(fontSize: 16, color: FjColors.textMuted)),
+                        child: Text('剪辑以外的活，都交给场务', style: TextStyle(fontSize: 16, color: FjColors.textMuted)),
                       ),
                     ),
                     const SizedBox(height: 35),
@@ -86,24 +70,7 @@ class WelcomeScreen extends StatelessWidget {
                     const SizedBox(
                       height: 25,
                       child: Center(
-                        child: Text('🥷🏽 开发者：非哥', style: TextStyle(fontSize: 15, color: FjColors.text)),
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (final (i, p) in _platforms.indexed) ...[
-                          if (i > 0) const SizedBox(width: 14),
-                          _PlatformButton(platform: p),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      height: 29,
-                      child: Center(
-                        child: _TextLink(text: '🎁 一键领取更多黑科技', onTap: () => _open('http://www.feige177.com')),
+                        child: Text('🎬 出品：直播AI站', style: TextStyle(fontSize: 15, color: FjColors.text)),
                       ),
                     ),
                     const SizedBox(height: 58),
@@ -135,95 +102,6 @@ Widget _frame(Widget child) => Padding(
     child: ClipRRect(borderRadius: BorderRadius.circular(18), child: child),
   ),
 );
-
-Future<void> _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-
-class _Platform {
-  const _Platform(this.title, this.icon, this.url);
-
-  final String title;
-  final String icon;
-  final String url;
-}
-
-class _PlatformButton extends StatefulWidget {
-  const _PlatformButton({required this.platform});
-
-  final _Platform platform;
-
-  @override
-  State<_PlatformButton> createState() => _PlatformButtonState();
-}
-
-class _PlatformButtonState extends State<_PlatformButton> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: widget.platform.title,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          // 4.0：按钮自己接收鼠标，按住按钮拖动不会移动窗口。
-          onPanStart: isDesktop ? (_) {} : null,
-          onTap: () => _open(widget.platform.url),
-          child: Container(
-            width: 38,
-            height: 38,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: _hover ? const Color(0x0F6200EE) : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Image.asset(widget.platform.icon, width: 36, height: 36, filterQuality: FilterQuality.high),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 文字链接：紫色，鼠标移上去才出下划线（4.0 是蓝色带下划线，5.36.1 换成 App 的紫色）。
-class _TextLink extends StatefulWidget {
-  const _TextLink({required this.text, required this.onTap});
-
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  State<_TextLink> createState() => _TextLinkState();
-}
-
-class _TextLinkState extends State<_TextLink> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        // 4.0：按钮自己接收鼠标，按住按钮拖动不会移动窗口。
-        onPanStart: isDesktop ? (_) {} : null,
-        onTap: widget.onTap,
-        child: Text(
-          widget.text,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: FjColors.purple,
-            decoration: _hover ? TextDecoration.underline : TextDecoration.none,
-            decorationColor: FjColors.purple,
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _StartButton extends StatefulWidget {
   const _StartButton({required this.onPressed});

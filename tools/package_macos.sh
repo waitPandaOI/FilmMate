@@ -1,12 +1,12 @@
 #!/bin/sh
-# 打 Mac 的两个安装包：dist/非丨剪-<版本>-macos-M芯片.zip 和 dist/非丨剪-<版本>-macos-Intel.zip，
-# 解压后把 feijian.app 拖进“应用程序”就能用；一键更新下载的也是它们。
+# 打 Mac 的两个安装包：dist/最忙场务-<版本>-macos-M芯片.zip 和 dist/最忙场务-<版本>-macos-Intel.zip，
+# 解压后把 FilmMate.app 拖进“应用程序”就能用。
 #
 # 构建出来的 .app 两种芯片都能跑，这里各去掉另一种芯片用的那一半，每个包小三分之一以上。
 #
 # 用法：tools/package_macos.sh [--build]
 # --build 时先 flutter build macos --release（版本号读 app/pubspec.yaml）。
-# 环境变量 APP=某个.app 时直接打那一份（试更新流程时用，见 tools/update_test.md）。
+# 环境变量 APP=某个.app 时直接打那一份。
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FULL="$(sed -n 's/^version:[[:space:]]*//p' "$ROOT/app/pubspec.yaml" | head -1)"
@@ -17,21 +17,15 @@ if [ "${1:-}" = "--build" ]; then
   (cd "$ROOT/app" && flutter build macos --release --build-name="$NAME" --build-number="$NUMBER")
 fi
 
-TEST="${APP:+1}"
-APP="${APP:-$ROOT/app/build/macos/Build/Products/Release/feijian.app}"
+APP="${APP:-$ROOT/app/build/macos/Build/Products/Release/FilmMate.app}"
 [ -d "$APP" ] || { echo "找不到 $APP：加 --build 先构建" >&2; exit 1; }
 BUILT="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' -c 'Print CFBundleVersion' "$APP/Contents/Info.plist" | paste -sd+ -)"
 [ "$BUILT" = "$FULL" ] || { echo "构建出来的是 $BUILT，pubspec 里是 $FULL：加 --build 重新构建" >&2; exit 1; }
-for f in feijian ffmpeg ffprobe yunjing; do
+for f in FilmMate ffmpeg ffprobe yunjing; do
   [ -x "$APP/Contents/MacOS/$f" ] || { echo "软件里缺 $f" >&2; exit 1; }
 done
 [ -s "$APP/Contents/Resources/Licenses/LICENSE.txt" ] || { echo "软件里缺许可证：加 --build 重新构建" >&2; exit 1; }
 codesign --verify --deep --strict "$APP" || { echo "签名核对不过：重新构建" >&2; exit 1; }
-# 试更新流程的包连的是本机，不能当正式包发出去。
-if [ -z "$TEST" ] && ! grep -aq 'https://feige177.com/feijian/version.json' "$APP/Contents/Frameworks/App.framework/Versions/A/App"; then
-  echo "这是试更新流程的包（不连正式网站）：加 --build 重新构建" >&2
-  exit 1
-fi
 
 # 一个 .app 里所有的程序和动态库（快捷方式不算）。
 machos() { find "$1" -type f | while read -r f; do lipo -archs "$f" >/dev/null 2>&1 && echo "$f"; done; }
@@ -48,7 +42,7 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$ROOT/dist"
 for one in arm64:M芯片 x86_64:Intel; do
   arch="${one%%:*}"
-  THIN="$WORK/$arch/feijian.app"
+  THIN="$WORK/$arch/FilmMate.app"
   mkdir -p "$WORK/$arch"
   ditto --arch "$arch" "$APP" "$THIN"
   machos "$THIN" | while read -r f; do
@@ -62,12 +56,12 @@ for one in arm64:M芯片 x86_64:Intel; do
     codesign --force --sign "${IDENTITY:--}" --preserve-metadata=identifier,entitlements,flags "$@" "$f" 2>/dev/null
   done
   for f in "$THIN/Contents/MacOS"/*; do
-    [ "$(basename "$f")" = feijian ] || codesign --force --sign "${IDENTITY:--}" --preserve-metadata=identifier,entitlements,flags "$@" "$f" 2>/dev/null
+    [ "$(basename "$f")" = FilmMate ] || codesign --force --sign "${IDENTITY:--}" --preserve-metadata=identifier,entitlements,flags "$@" "$f" 2>/dev/null
   done
   codesign --force --sign "${IDENTITY:--}" --preserve-metadata=identifier,entitlements,flags "$@" "$THIN" 2>/dev/null
   codesign --verify --deep --strict "$THIN" || { echo "$arch 的签名核对不过" >&2; exit 1; }
 
-  ZIP="$ROOT/dist/非丨剪-$NAME-macos-${one##*:}.zip"
+  ZIP="$ROOT/dist/最忙场务-$NAME-macos-${one##*:}.zip"
   rm -f "$ZIP"
   # ditto 保得住签名和里面的快捷方式；普通的 zip 会弄坏。
   ditto -c -k --sequesterRsrc --keepParent "$THIN" "$ZIP"

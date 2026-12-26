@@ -1,4 +1,4 @@
-/// 非丨剪执行层。
+/// 最忙场务执行层。
 ///
 /// [MediaExecutor] 是唯一的平台边界：桌面端用 [ProcessMediaExecutor] 调随包的
 /// ffmpeg 可执行文件；iOS / Android 不能起子进程，以后接入 FFmpeg 库时再写一个实现，

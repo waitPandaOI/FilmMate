@@ -33,7 +33,7 @@ class InstallTarget {
     final exe = executable ?? Platform.resolvedExecutable;
     if (Platform.isWindows) {
       final dir = p.dirname(exe);
-      // 认准是非剪自己的文件夹才动。
+      // 认准是最忙场务自己的文件夹才动。
       if (!File(p.join(dir, 'data', 'app.so')).existsSync() || !_writable(dir)) return null;
       return InstallTarget(dir);
     }
@@ -45,14 +45,14 @@ class InstallTarget {
     for (final dir in applications ?? ['/Applications', p.join(Platform.environment['HOME'] ?? '', 'Applications')]) {
       final to = p.join(dir, p.basename(app));
       // 那里已经有个同名的别的软件：不碰它。
-      final free = !Directory(to).existsSync() || File(p.join(to, 'Contents', 'MacOS', 'feijian')).existsSync();
+      final free = !Directory(to).existsSync() || File(p.join(to, 'Contents', 'MacOS', 'FilmMate')).existsSync();
       if (free && _writable(dir)) return InstallTarget(to, moved: true, running: app);
     }
     return null;
   }
 
   static bool _writable(String dir) {
-    final probe = File(p.join(dir, '.feijian-write-test-$pid'));
+    final probe = File(p.join(dir, '.changwu-write-test-$pid'));
     try {
       probe
         ..writeAsStringSync('')
@@ -70,7 +70,7 @@ class InstallTarget {
 ///   拼不出来（文件被改过、小包没了）或者放小包的地方连不上，就自动改下 GitHub 上的整个安装包。整包走付费加速每千次要几十块，小包一两块。
 /// - 下载、解开都在旁边的文件夹里做，正在用的这份一点不碰；换的动作在软件退出以后才做，几次改名就完成。
 /// - 换到一半出错会把旧的放回去，并记下来，下次打开时说“没换成”。
-/// - Windows 由新版的 feijian.exe 自己来换（`windows/runner/update_apply.cpp`）：新版要是在这台电脑上打不开，
+/// - Windows 由新版的 FilmMate.exe 自己来换（`windows/runner/update_apply.cpp`）：新版要是在这台电脑上打不开，
 ///   旧版不会动。macOS 用系统自带的 sh。
 class AppUpdater extends ChangeNotifier {
   AppUpdater(this.update, {this.target, Directory? staging, this._httpClient})
@@ -165,10 +165,10 @@ class AppUpdater extends ChangeNotifier {
 
   /// Windows 放在软件自己的文件夹里：和软件在同一个盘，换的时候改个名就行，不用再拷一遍。
   static String defaultStaging(InstallTarget? target) {
-    if (Platform.isWindows && target != null) return p.join(target.path, '.feijian-update');
+    if (Platform.isWindows && target != null) return p.join(target.path, '.changwu-update');
     final home = Platform.environment['HOME'];
     return Platform.isMacOS && home != null
-        ? p.join(home, 'Library', 'Caches', 'com.feige177.feijian', 'update')
+        ? p.join(home, 'Library', 'Caches', 'com.waitpanda.changwu', 'update')
         : p.join(Directory.systemTemp.path, 'feijian_update');
   }
 
@@ -353,7 +353,7 @@ class AppUpdater extends ChangeNotifier {
 
   /// 用小包和正在用的这份拼出新版。
   static Future<void> _assemble(String zip, String current, String dir, String version) {
-    final to = p.join(dir, Platform.isMacOS ? 'feijian.app' : 'feijian');
+    final to = p.join(dir, Platform.isMacOS ? 'FilmMate.app' : 'FilmMate');
     return Isolate.run(() => assembleFromPatch(zip: zip, current: current, to: to, version: version));
   }
 
@@ -371,7 +371,7 @@ class AppUpdater extends ChangeNotifier {
     }
   }
 
-  /// [dir] 里的新版是完整的，返回它的位置（Windows 是带 feijian.exe 的文件夹，macOS 是 .app）。
+  /// [dir] 里的新版是完整的，返回它的位置（Windows 是带 FilmMate.exe 的文件夹，macOS 是 .app）。
   Future<String> _checked(String dir) async {
     final root = [dir, for (final d in Directory(dir).listSync().whereType<Directory>()) d.path].where(_complete);
     if (root.isEmpty) throw const UpdateException('新版里缺东西');
@@ -384,8 +384,8 @@ class AppUpdater extends ChangeNotifier {
 
   /// [root] 里该有的都有。
   static bool _complete(String root) => Platform.isWindows
-      ? File(p.join(root, 'feijian.exe')).existsSync() && File(p.join(root, 'data', 'app.so')).existsSync()
-      : File(p.join(root, 'Contents', 'MacOS', 'feijian')).existsSync();
+      ? File(p.join(root, 'FilmMate.exe')).existsSync() && File(p.join(root, 'data', 'app.so')).existsSync()
+      : File(p.join(root, 'Contents', 'MacOS', 'FilmMate')).existsSync();
 
   Future<void> _clean() async {
     _staged = null;
@@ -415,8 +415,8 @@ class AppUpdater extends ChangeNotifier {
     try {
       if (Platform.isWindows) {
         await Process.start(
-          p.join(staged.root, 'feijian.exe'),
-          ['--feijian-apply-update', '$oldPid', to.path, staging.path, reopen],
+          p.join(staged.root, 'FilmMate.exe'),
+          ['--film-mate-apply-update', '$oldPid', to.path, staging.path, reopen],
           mode: ProcessStartMode.detached,
           workingDirectory: Directory.systemTemp.path,
         );
@@ -427,7 +427,7 @@ class AppUpdater extends ChangeNotifier {
           '-c',
           r'set -m; /bin/sh -c "$0" "$@" </dev/null >/dev/null 2>&1 &',
           macApplyScript,
-          'feijian-update',
+          'changwu-update',
           '$oldPid',
           to.path,
           staged.root,
@@ -468,7 +468,7 @@ pid=$1; app=$2; new=$3; stage=$4; reopen=$5
 export LC_ALL=en_US.UTF-8
 dir=$(dirname "$app")
 case "$app" in /*.app) ;; *) exit 1;; esac
-tmp="$dir/.feijian-new.app"; bak="$dir/.feijian-old.app"
+tmp="$dir/.changwu-new.app"; bak="$dir/.changwu-old.app"
 n=0
 while kill -0 "$pid" 2>/dev/null; do n=$((n+1)); [ $n -gt 300 ] && exit 1; sleep 0.1; done
 n=0

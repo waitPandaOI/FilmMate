@@ -168,7 +168,7 @@ class SmartVideoDownloader {
       var raw = errors.toSet().where((e) => e.isNotEmpty).take(1).join();
       if (raw.length > 120) raw = '${raw.substring(0, 120)}…';
       return DownloadResult.failure(
-        '抖音这会儿没给出这条视频的地址，多半是短时间里取得太多次。过几分钟再试；一直不行，就是抖音又改了规则，等非剪更新。'
+        '抖音这会儿没给出这条视频的地址，多半是短时间里取得太多次。过几分钟再试；一直不行，就是抖音又改了规则，等最忙场务更新。'
         '${raw.isEmpty ? '' : '\n\n原话：$raw'}',
         title: resolved.title,
       );

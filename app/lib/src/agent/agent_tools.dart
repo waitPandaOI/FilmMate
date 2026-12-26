@@ -116,7 +116,7 @@ class AgentTools {
 
   static void _needAsr() {
     if (!AsrModels.instance.ready) {
-      throw AgentProblem('识别模型还没下载（${AsrModels.downloadLabel}，只用下一次）。请用户打开非丨剪，在“字幕”页拖一条视频进去，会提示下载，下好再来');
+      throw AgentProblem('识别模型还没下载（${AsrModels.downloadLabel}，只用下一次）。请用户打开最忙场务，在“字幕”页拖一条视频进去，会提示下载，下好再来');
     }
   }
 
@@ -415,7 +415,7 @@ class AgentTools {
       }
       if ((action == SoundAction.denoise && !SoundModels.instance.denoiseReady) ||
           (action == SoundAction.separate && !SoundModels.instance.separateReady)) {
-        throw AgentProblem('${action.label}要用的模型还没下载（只用下一次）。请用户打开非丨剪，在“觅音”页点一次${action.label}，会提示下载，下好再来');
+        throw AgentProblem('${action.label}要用的模型还没下载（只用下一次）。请用户打开最忙场务，在“觅音”页点一次${action.label}，会提示下载，下好再来');
       }
       final c = SoundController(engine, outputBase: () => dir);
       try {
@@ -701,7 +701,7 @@ class AgentTools {
       if (end != null && end - start < 0.1) throw const AgentProblem('“end”要比“start”大');
       final denoise = a.flag('denoise');
       if (denoise && !SoundModels.instance.denoiseReady) {
-        throw const AgentProblem('降噪模型还没下载：先在非剪的觅音里用一次降噪，或者不降噪');
+        throw const AgentProblem('降噪模型还没下载：先在最忙场务的觅音里用一次降噪，或者不降噪');
       }
       final dir = a.outputDir(_base);
       final c = FilterController(engine, outputBase: () => dir);
@@ -1369,7 +1369,7 @@ class AgentTools {
             for (final i in c.items)
               if (i.error ?? i.fixError case final why?) (i.name, why),
           ],
-          notes: [if (c.missingModel) '识别模型还没下载，口播没听。请用户打开非丨剪，在“字幕”页拖一条视频进去下载'],
+          notes: [if (c.missingModel) '识别模型还没下载，口播没听。请用户打开最忙场务，在“字幕”页拖一条视频进去下载'],
           detail: lines.join('\n'),
           data: {'items': rows},
         );

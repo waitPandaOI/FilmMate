@@ -83,7 +83,7 @@ bool InUse(const wstring& dir) {
 }
 
 void Open(const wstring& dir) {
-  const wstring exe = dir + L"\\feijian.exe";
+  const wstring exe = dir + L"\\FilmMate.exe";
   ::ShellExecuteW(nullptr, L"open", exe.c_str(), nullptr, dir.c_str(), SW_SHOWNORMAL);
 }
 
@@ -125,7 +125,7 @@ void Apply(DWORD pid, const wstring& app, const wstring& stage, bool reopen) {
     ::CloseHandle(p);
     if (r != WAIT_OBJECT_0) return;
   }
-  // 自己（新版的 feijian.exe）也在 app 下面的 .feijian-update 里，InUse 不算自己。
+  // 自己（新版的 FilmMate.exe）也在 app 下面的 .changwu-update 里，InUse 不算自己。
   for (int i = 0; InUse(app); i++) {
     if (i == 20) {  // 还开着另一个窗口：这次不换，下次退出再来
       if (reopen) Open(app);
@@ -140,7 +140,7 @@ void Apply(DWORD pid, const wstring& app, const wstring& stage, bool reopen) {
   root.resize(root.find_last_of(L'\\'));
   // 只认这几个位置的关系：新版在放新版的文件夹里，软件文件夹里真有非剪。
   if (!StartsWith(root, stage + L"\\")) return;
-  if (!Exists(app + L"\\feijian.exe") || !Exists(app + L"\\data\\app.so")) return;
+  if (!Exists(app + L"\\FilmMate.exe") || !Exists(app + L"\\data\\app.so")) return;
 
   const wstring old = stage + L"\\old";
   Remove(old);
@@ -161,7 +161,7 @@ bool RunUpdateApply() {
   int argc = 0;
   wchar_t** argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
   if (!argv) return false;
-  const bool mine = argc == 6 && wstring(argv[1]) == L"--feijian-apply-update";
+  const bool mine = argc == 6 && wstring(argv[1]) == L"--film-mate-apply-update";
   if (mine) Apply(wcstoul(argv[2], nullptr, 10), argv[3], argv[4], wstring(argv[5]) == L"1");
   ::LocalFree(argv);
   return mine;

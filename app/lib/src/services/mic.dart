@@ -60,7 +60,7 @@ class SystemMic implements Mic {
       sampleRate: takeSampleRate,
       numChannels: 1,
       device: device == null ? null : InputDevice(id: device.id, label: device.name),
-      // 系统的自动增益、降噪、回声消除都不开：它们会把声音弄得和原片不像，要处理的由非剪自己来。
+      // 系统的自动增益、降噪、回声消除都不开：它们会把声音弄得和原片不像，要处理的由最忙场务自己来。
       audioRouteChange: AudioRouteChangeMode.stop,
       streamBufferSize: 1024,
     ),

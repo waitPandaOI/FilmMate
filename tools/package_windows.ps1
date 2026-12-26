@@ -1,10 +1,9 @@
-﻿# 把 Windows 版打成一个 zip：非丨剪-<版本>-windows-x64.zip，解压后双击 feijian.exe 就能用。
+﻿# 把 Windows 版打成一个 zip：最忙场务-<版本>-windows-x64.zip，解压后双击 FilmMate.exe 就能用。
 #
 # 用法：powershell -ExecutionPolicy Bypass -File tools\package_windows.ps1 [-Build] [-Flutter D:\dev\flutter-3.50.1\bin]
 # -Build 时先 flutter build windows --release（版本号读 app\pubspec.yaml）。产物在 dist\。
 # 打包前要先运行 tools\prepare_ffmpeg_windows.ps1（随包 FFmpeg 和它的许可证）。
-# -Test 只在试更新流程时用（见 tools\update_test.md）：不检查是不是连正式网站的包。
-param([switch]$Build, [string]$Flutter = '', [switch]$Test)
+param([switch]$Build, [string]$Flutter = '')
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path -Parent $PSScriptRoot
@@ -28,7 +27,7 @@ if ($Build) {
 }
 
 $release = Join-Path $app 'build\windows\x64\runner\Release'
-$exe = Join-Path $release 'feijian.exe'
+$exe = Join-Path $release 'FilmMate.exe'
 if (-not (Test-Path $exe)) { throw "找不到 $exe：加 -Build 先构建" }
 $built = (Get-Item $exe).VersionInfo.ProductVersion
 if ($built -ne $full) { throw "构建出来的是 $built，pubspec 里是 $full：加 -Build 重新构建" }
@@ -36,16 +35,10 @@ foreach ($f in 'ffmpeg.exe', 'ffprobe.exe', 'yunjing.exe', 'vcruntime140.dll', '
     if (-not (Test-Path (Join-Path $release $f))) { throw "构建目录里缺 $f" }
 }
 
-# 试更新流程的包连的是本机，不能当正式包发出去。
-if (-not $Test) {
-    $so = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $release 'data\app.so')))
-    if (-not $so.Contains('https://feige177.com/feijian/version.json')) { throw '这是试更新流程的包（不连正式网站）：加 -Build 重新构建' }
-}
-
 $dist = Join-Path $root 'dist'
-$folder = "非丨剪-$name-windows-x64"
-# 里面那层文件夹不带版本号：一键更新是在原来的文件夹里换文件，带着旧版本号会看糊涂。
-$stage = Join-Path $dist "$folder\非丨剪"
+$folder = "最忙场务-$name-windows-x64"
+# 里面那层文件夹不带版本号：换新版是在原来的文件夹里换文件，带着旧版本号会看糊涂。
+$stage = Join-Path $dist "$folder\最忙场务"
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item -Recurse -Force (Join-Path $release '*') $stage
@@ -56,11 +49,11 @@ Copy-Item -Force (Join-Path $root 'third_party\licenses\*.txt') (Join-Path $stag
 Copy-Item -Force (Join-Path $root 'third_party\第三方软件说明.md') (Join-Path $stage 'licenses\THIRD-PARTY.txt')
 
 @"
-非丨剪 $name（Windows 64 位）
+最忙场务 $name（Windows 64 位）
 
-双击 feijian.exe 打开。整个文件夹放在哪里都行，不用安装；不要只拷 feijian.exe 一个文件出去。
+双击 FilmMate.exe 打开。整个文件夹放在哪里都行，不用安装；不要只拷 FilmMate.exe 一个文件出去。
 
-代码按 GPL-3.0 开源：https://github.com/s840207702/feijian ，许可证全文见同目录的 LICENSE.txt。
+本软件按 GPL-3.0 发布，许可证全文见同目录的 LICENSE.txt，源码可向发布者索取。
 用到的第三方软件、各自的许可证和源代码地址见 licenses 文件夹里的 THIRD-PARTY.txt，FFmpeg 的许可证见 FFmpeg-LICENSE.txt。
 "@ | Out-File -Encoding utf8 (Join-Path $stage '先看这里.txt')
 

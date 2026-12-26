@@ -2,7 +2,7 @@ import 'package:path/path.dart' as p;
 
 /// 写到一半的文件名开头：成品先写成这个名字，做好了才改成正式的。用户在文件夹里看到也知道是什么；
 /// 整理、收集文件时不算它。
-const writingPrefix = '非剪写入中_';
+const writingPrefix = '最忙场务写入中_';
 
 /// 计算一批文件的输出路径，规则沿用旧版 `get_unique_filename`：
 ///

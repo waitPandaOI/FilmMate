@@ -26,7 +26,7 @@ class FeijianApp extends StatefulWidget {
 class _FeijianAppState extends State<FeijianApp> {
   late bool _welcome = widget.showWelcome;
 
-  /// 退出非剪时结束它启动的 Codex / Claude Code / Gemini（出方案、出图），免得在后台继续用掉订阅额度。
+  /// 退出最忙场务时结束它启动的 Codex / Claude Code / Gemini（出方案、出图），免得在后台继续用掉订阅额度。
   late final _lifecycle = AppLifecycleListener(
     onExitRequested: () async {
       await CliProcesses.killAll();
@@ -52,7 +52,7 @@ class _FeijianAppState extends State<FeijianApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '非丨剪',
+      title: '最忙场务',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       // 包在 Navigator 外面：页面、对话框、抽屉一起按 kUiScale 缩放。

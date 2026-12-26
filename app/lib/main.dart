@@ -16,7 +16,7 @@ import 'src/services/engine_service.dart';
 import 'src/shell/update_ui.dart';
 
 Future<void> main(List<String> args) async {
-  // 出方案、出图的 Codex / Claude Code / Gemini：非剪闪退、被强制结束时也一起结束（Windows）。
+  // 出方案、出图的 Codex / Claude Code / Gemini：最忙场务闪退、被强制结束时也一起结束（Windows）。
   CliProcesses.onStart = endWithApp;
   if (isAgentLaunch(args)) return runAgent(args);
   WidgetsFlutterBinding.ensureInitialized();

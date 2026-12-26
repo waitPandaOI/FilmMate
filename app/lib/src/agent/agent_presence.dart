@@ -4,9 +4,9 @@ import 'package:path/path.dart' as p;
 
 import '../services/app_settings.dart';
 
-/// 后台给 AI 用的那几份非剪在哪、闲着还是在干活，记在设置旁边的 `agents` 文件夹里（一份一个文件，名字是进程号）。
+/// 后台给 AI 用的那几份最忙场务在哪、闲着还是在干活，记在设置旁边的 `agents` 文件夹里（一份一个文件，名字是进程号）。
 ///
-/// 一键更新要等所有的非剪都退出才换得了，而 AI 工具会让后台那份一直开着：更新前把闲着的先请走，
+/// 一键更新要等所有的最忙场务都退出才换得了，而 AI 工具会让后台那份一直开着：更新前把闲着的先请走，
 /// 正在干活的不动（这次先不换，下次退出时再换）。
 class AgentPresence {
   AgentPresence({String? folder, int? process}) : _file = File(p.join(folder ?? defaultFolder(), '${process ?? pid}'));
@@ -47,7 +47,7 @@ class AgentPresence {
       for (final f in dir.listSync().whereType<File>()) {
         final id = int.tryParse(p.basename(f.path));
         if (id == null) continue;
-        // 没正常退出留下的文件，进程号可能已经是别的程序的了：先看是不是非剪。
+        // 没正常退出留下的文件，进程号可能已经是别的程序的了：先看是不是最忙场务。
         final ours = await (isOurs ?? _isFeijian)(id);
         if (ours && f.readAsStringSync() == _busy) continue;
         if (ours) (kill ?? Process.killPid)(id);
@@ -62,11 +62,11 @@ class AgentPresence {
     try {
       if (Platform.isWindows) {
         final r = await Process.run('tasklist', ['/FI', 'PID eq $id', '/FO', 'CSV', '/NH']);
-        return '${r.stdout}'.toLowerCase().contains('"feijian.exe"');
+        return '${r.stdout}'.toLowerCase().contains('"filmmate.exe"');
       }
       final r = await Process.run('ps', ['-o', 'args=', '-p', '$id']);
       final line = '${r.stdout}';
-      return line.contains('/MacOS/feijian') && line.contains('--');
+      return line.contains('/MacOS/FilmMate') && line.contains('--');
     } on ProcessException {
       return false;
     }

@@ -42,7 +42,7 @@ class _Gate extends ProcessMediaExecutor {
     CancelToken? cancel,
   }) async {
     // 只拦往导出文件夹里写的。
-    if (!args.last.contains('非剪写入中')) {
+    if (!args.last.contains('最忙场务写入中')) {
       return super.run(args, totalDuration: totalDuration, onProgress: onProgress, onLog: onLog, cancel: cancel);
     }
     if (!_files.contains(args.last)) _files.add(args.last);

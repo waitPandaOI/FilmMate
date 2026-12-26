@@ -145,7 +145,7 @@ void main() {
       expect(files(), {'片子.mp4': 'KEEP', '片子_2.mp4': '成品 2'});
     });
 
-    test('两个非剪同时往一个位置出：两份都在', () async {
+    test('两个最忙场务同时往一个位置出：两份都在', () async {
       final qs = [for (var i = 0; i < 2; i++) JobQueue(_Writer())];
       final jobs = [
         for (var i = 0; i < 2; i++) FfmpegJob(title: '$i', args: ['$i', out], outputPath: out),

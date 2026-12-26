@@ -104,7 +104,7 @@ double matchGainDb({required double referenceSpeechDb, required double takeSpeec
   return (gain.clamp(-24.0, 24.0) * 10).round() / 10;
 }
 
-/// 要不要默认打开降噪。非剪的降噪没有分档，只有做没做过：原片是降过噪的（文件名带“_降噪”），补录也降；
+/// 要不要默认打开降噪。最忙场务的降噪没有分档，只有做没做过：原片是降过噪的（文件名带“_降噪”），补录也降；
 /// 没降过的，补录调到一样响以后底噪还比原片明显大（6 dB 以上）才降。反过来降得太干净，接缝处会突然“静”下来，也听得出来。
 bool takeNeedsDenoise({
   required String source,

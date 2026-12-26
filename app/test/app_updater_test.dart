@@ -15,8 +15,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 /// 一键更新：本机的假网站发一个假的新版，看下载、核对、解开、接着等换、换上、换不成退回去。
-/// 真的 Windows 换法（新版的 feijian.exe 来换）在打好的包上试，见 tools/update_test.md。
+/// 真的 Windows 换法（新版的 FilmMate.exe 来换）在打好的包上试，见 tools/update_test.md。
 void main() {
+  // 信任域跟着版本文件地址走：测试里把版本文件放在自己的域名上，正式包里默认留空（不做应用内更新）。
+  setUpAll(() => AppUpdate.versionUrl = 'https://example.com/changwu/version.json');
+  tearDownAll(() => AppUpdate.versionUrl = AppUpdate.buildVersionUrl);
+
   late Directory tmp;
   late HttpServer server;
   late AppSettings settings;
@@ -35,14 +39,14 @@ void main() {
   final asked = <String>[];
 
   Map<String, Object?> versionFile({String latest = '5.6.0'}) => {
-    'format': 'feijian-version/0.1',
+    'format': 'changwu-version/0.1',
     'latest': latest,
     'notes': ['进度条的数字和紫色对得上了', '运镜读不了文件时，说明不挡按钮'],
     'platforms': {
       AppUpdate.currentPlatform(): {
         if (withFull)
           'package': {
-            'url': 'http://127.0.0.1:${server.port}/${Uri.encodeComponent('非丨剪')}.zip',
+            'url': 'http://127.0.0.1:${server.port}/${Uri.encodeComponent('最忙场务')}.zip',
             'size': zip.length,
             'sha256': shaOverride ?? sha256.convert(zip).toString(),
           },
@@ -57,11 +61,11 @@ void main() {
     },
   };
 
-  /// 一个假的非剪，[mark] 用来分清新旧。
+  /// 一个假的最忙场务，[mark] 用来分清新旧。
   Future<String> fakeApp(String dir, String mark) async {
     if (Platform.isWindows) {
-      final root = p.join(dir, '非丨剪');
-      File(p.join(root, 'feijian.exe'))
+      final root = p.join(dir, 'FilmMate');
+      File(p.join(root, 'FilmMate.exe'))
         ..createSync(recursive: true)
         ..writeAsStringSync(mark);
       File(p.join(root, 'data', 'app.so'))
@@ -71,7 +75,7 @@ void main() {
       File(p.join(root, 'data', '说明.txt')).writeAsStringSync('也一样');
       return root;
     }
-    final root = p.join(dir, 'feijian.app');
+    final root = p.join(dir, 'FilmMate.app');
     Directory(p.join(root, 'Contents', 'MacOS')).createSync(recursive: true);
     Directory(p.join(root, 'Contents', 'Resources')).createSync(recursive: true);
     File(p.join(root, 'Contents', 'Resources', 'mark.txt')).writeAsStringSync(mark);
@@ -79,8 +83,8 @@ void main() {
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>CFBundleExecutable</key><string>feijian</string>
-<key>CFBundleIdentifier</key><string>com.feige177.feijian.test</string></dict></plist>''');
-    File('/usr/bin/true').copySync(p.join(root, 'Contents', 'MacOS', 'feijian'));
+<key>CFBundleIdentifier</key><string>com.waitpanda.changwu.test</string></dict></plist>''');
+    File('/usr/bin/true').copySync(p.join(root, 'Contents', 'MacOS', 'FilmMate'));
     File('/usr/bin/false').copySync(p.join(root, 'Contents', 'MacOS', 'ffmpeg'));
     File(p.join(root, 'Contents', 'Resources', '说明.txt')).writeAsStringSync('每版都一样' * 1000);
     Link(p.join(root, 'Contents', 'Resources', '快捷.txt')).createSync('mark.txt');
@@ -115,12 +119,12 @@ void main() {
       if (before[path] != content) out.add(ArchiveFile.bytes('files/$sha', bytes));
     });
     if (badPath != null) files.add({...files.firstWhere((f) => f['link'] == null), 'path': badPath});
-    final manifest = utf8.encode(jsonEncode({'format': 'feijian-update/0.1', 'version': version, 'files': files}));
+    final manifest = utf8.encode(jsonEncode({'format': 'changwu-update/0.1', 'version': version, 'files': files}));
     out.add(ArchiveFile.bytes('manifest.json', manifest));
     return ZipEncoder().encode(out);
   }
 
-  String freshApp() => p.join(tmp.path, '新版来源', Platform.isWindows ? '非丨剪' : 'feijian.app');
+  String freshApp() => p.join(tmp.path, '新版来源', Platform.isWindows ? 'FilmMate' : 'FilmMate.app');
 
   Future<AppUpdate> checked({String current = '5.5.0'}) async {
     final u = AppUpdate(
@@ -275,7 +279,7 @@ void main() {
       expect(asked, ['小包']);
       expect(finishing, isTrue);
       expect(updater.staging.listSync().map((f) => p.basename(f.path)).toSet(), {'5.6.0', 'ready.json'});
-      final root = p.join(updater.staging.path, '5.6.0', Platform.isWindows ? 'feijian' : 'feijian.app');
+      final root = p.join(updater.staging.path, '5.6.0', Platform.isWindows ? 'feijian' : 'FilmMate.app');
       expect(contentOf(root), contentOf(freshApp()));
       expect(contentOf(app), before, reason: '正在用的这份不能动');
       if (Platform.isMacOS) {
@@ -395,7 +399,7 @@ void main() {
       updater = make(await checked());
       Future<void> assemble(List<int> bytes) {
         final f = File(p.join(tmp.path, 'x.zip'))..writeAsBytesSync(bytes);
-        return assembleFromPatch(zip: f.path, current: app, to: p.join(tmp.path, '拼', 'feijian.app'), version: '5.6.0');
+        return assembleFromPatch(zip: f.path, current: app, to: p.join(tmp.path, '拼', 'FilmMate.app'), version: '5.6.0');
       }
 
       for (final bad in ['../外面.txt', '/tmp/x', r'..\外面.txt', 'C:/x', 'a//b', '']) {
@@ -414,7 +418,7 @@ void main() {
       final dir = p.join(tmp.path, '包'), out = p.join(tmp.path, '发版');
       Directory(dir).createSync();
       Future<String> pack(String from, String version) async {
-        final to = p.join(dir, '非丨剪-$version-macos-M芯片.zip');
+        final to = p.join(dir, '最忙场务-$version-macos-M芯片.zip');
         await Process.run('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', from, to]);
         return to;
       }
@@ -424,7 +428,7 @@ void main() {
           .writeAsStringSync('{"platforms":{"windows":{"latest":"5.5.0"},"macos-intel":{"latest":"5.5.0"}}}');
       final r = await Process.run('python3', [
         p.join(Directory.current.parent.path, 'tools', 'version_json.py'),
-        ...['--full-url', 'https://github.com/s840207702/feijian/releases/download/v5.6.0'],
+        ...['--full-url', 'https://github.com/${AppUpdate.githubOwner}/FilmMate/releases/download/v5.6.0'],
         ...['--note', '一条', '--base', old, '--keep', p.join(tmp.path, 'keep.json'), '--out', out, fresh],
       ]);
       expect(r.exitCode, 0, reason: '${r.stderr}');
@@ -433,18 +437,18 @@ void main() {
         platform: 'macos',
       )!;
       expect(info.patch!.from, ['5.5.0']);
-      expect(info.patch!.url, 'https://download.feige177.com/feijian/feijian-5.6.0-macos-arm64-update.zip');
+      expect(info.patch!.url, 'https://example.com/changwu/FilmMate-5.6.0-macos-arm64-update.zip');
       expect(
         info.package!.url,
-        'https://github.com/s840207702/feijian/releases/download/v5.6.0/feijian-5.6.0-macos-arm64.zip',
+        'https://github.com/${AppUpdate.githubOwner}/FilmMate/releases/download/v5.6.0/FilmMate-5.6.0-macos-arm64.zip',
       );
       expect(info.patch!.size, lessThan(info.package!.size));
-      patch = File(p.join(out, '小包', 'feijian-5.6.0-macos-arm64-update.zip')).readAsBytesSync();
+      patch = File(p.join(out, '小包', 'FilmMate-5.6.0-macos-arm64-update.zip')).readAsBytesSync();
       updater.dispose();
       updater = make(await checked());
       await updater.start();
       expect((updater.phase, asked.join(' ')), (UpdatePhase.ready, '小包'), reason: updater.error);
-      expect(contentOf(p.join(updater.staging.path, '5.6.0', 'feijian.app')), contentOf(freshApp()));
+      expect(contentOf(p.join(updater.staging.path, '5.6.0', 'FilmMate.app')), contentOf(freshApp()));
     }, skip: Platform.isMacOS ? null : '发版在 Mac 上做');
   });
 
@@ -499,19 +503,19 @@ void main() {
   test('找要换的位置：认准是自己的；没挪出“下载”的、写不进去的，改放“应用程序”', () async {
     updater = make(await checked());
     if (Platform.isWindows) {
-      expect(InstallTarget.find(executable: p.join(app, 'feijian.exe'))!.path, app);
-      expect(InstallTarget.find(executable: p.join(tmp.path, 'feijian.exe')), isNull);
+      expect(InstallTarget.find(executable: p.join(app, 'FilmMate.exe'))!.path, app);
+      expect(InstallTarget.find(executable: p.join(tmp.path, 'FilmMate.exe')), isNull);
       return;
     }
     final apps = Directory(p.join(tmp.path, '应用程序'))..createSync();
     InstallTarget? find(String app) => InstallTarget.find(
-      executable: p.join(app, 'Contents', 'MacOS', 'feijian'),
+      executable: p.join(app, 'Contents', 'MacOS', 'FilmMate'),
       applications: ['/System', apps.path],
     );
     expect((find(app)!.path, find(app)!.moved), (app, false));
-    final away = find('/private/var/folders/x/AppTranslocation/y/d/feijian.app')!;
-    expect((away.path, away.moved), (p.join(apps.path, 'feijian.app'), true));
-    expect(find('/System/feijian.app')!.moved, isTrue);
+    final away = find('/private/var/folders/x/AppTranslocation/y/d/FilmMate.app')!;
+    expect((away.path, away.moved), (p.join(apps.path, 'FilmMate.app'), true));
+    expect(find('/System/FilmMate.app')!.moved, isTrue);
     expect(InstallTarget.find(executable: '/usr/local/bin/dart'), isNull);
   });
 
@@ -523,9 +527,9 @@ void main() {
       if (!Platform.isMacOS) return;
       running = await Process.start('/bin/sleep', ['30']);
       stage = p.join(tmp.path, '放新版');
-      fresh = p.join(stage, '5.6.0', 'feijian.app');
+      fresh = p.join(stage, '5.6.0', 'FilmMate.app');
       Directory(p.dirname(fresh)).createSync(recursive: true);
-      await Process.run('ditto', [p.join(tmp.path, '新版来源', 'feijian.app'), fresh]);
+      await Process.run('ditto', [p.join(tmp.path, '新版来源', 'FilmMate.app'), fresh]);
       updater = make(await checked());
     });
 
@@ -555,7 +559,7 @@ void main() {
       expect(await updater.applyOnExit(), isTrue);
       final ps = (await Process.run('ps', ['-axo', 'ppid=,pgid=,args='])).stdout as String;
       final mine = (await Process.run('ps', ['-o', 'pgid=', '-p', '$pid'])).stdout.toString().trim();
-      final helper = ps.split('\n').firstWhere((l) => l.contains('feijian-update ${running.pid} ')).trim();
+      final helper = ps.split('\n').firstWhere((l) => l.contains('changwu-update ${running.pid} ')).trim();
       final ids = helper.split(RegExp(r'\s+'));
       expect(ids[0], '1');
       expect(ids[1], isNot(mine));
@@ -578,7 +582,7 @@ void main() {
 
     test('“应用程序”里还没有：直接放进去', () async {
       final first = app;
-      app = p.join(tmp.path, '应用程序', 'feijian.app');
+      app = p.join(tmp.path, '应用程序', 'FilmMate.app');
       Directory(p.dirname(app)).createSync();
       final r = Process.run('/bin/sh', ['-c', macApplyScript, 'x', '${running.pid}', app, fresh, stage, '0']);
       running.kill();

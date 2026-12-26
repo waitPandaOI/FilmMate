@@ -188,11 +188,11 @@ enum CliAgentKind {
   String get command => commands.first;
 }
 
-/// 非剪启动的所有命令行进程。退出非剪时一起结束，免得在后台继续用掉订阅额度。
+/// 最忙场务启动的所有命令行进程。退出最忙场务时一起结束，免得在后台继续用掉订阅额度。
 abstract final class CliProcesses {
   static final _running = <Process>{};
 
-  /// 启动后交给上层（App 里接的是 Windows 上跟着非剪一起结束）：闪退、被任务管理器结束时 [killAll] 来不及跑。
+  /// 启动后交给上层（App 里接的是 Windows 上跟着最忙场务一起结束）：闪退、被任务管理器结束时 [killAll] 来不及跑。
   static void Function(Process process)? onStart;
 
   static void track(Process process) {

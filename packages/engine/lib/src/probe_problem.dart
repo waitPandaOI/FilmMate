@@ -9,9 +9,9 @@ class ProbeFailedException extends ProcessException {
 /// 一个文件为什么读不出来。[advice] 是给用户看的一句话：什么原因、怎么办。
 enum ProbeProblem {
   busy('正被别的软件占用。关掉正在用它的软件（剪辑、下载、网盘），再拖一次', passing: true),
-  denied('没有权限读。换个文件夹放，或在系统设置里允许非剪访问', passing: true),
+  denied('没有权限读。换个文件夹放，或在系统设置里允许最忙场务访问', passing: true),
   disk('硬盘读取出错。检查移动硬盘、网络盘有没有连好，再拖一次', passing: true),
-  tool('非剪自带的读取程序打不开，可能被杀毒软件拦了。在杀毒软件里放行非剪，再拖一次', passing: true),
+  tool('最忙场务自带的读取程序打不开，可能被杀毒软件拦了。在杀毒软件里放行最忙场务，再拖一次', passing: true),
   slow('等了 60 秒还没读完。检查移动硬盘、网络盘是不是太慢或断开了'),
   missing('文件找不到了，可能被移走或改了名'),
   // MP4 没下完和内容坏了，ffprobe 报的是同一句话，分不开，所以两种都说。

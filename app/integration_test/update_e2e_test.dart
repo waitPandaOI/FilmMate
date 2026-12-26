@@ -94,7 +94,7 @@ void main() {
       AppUpdate.instance = u;
       AppUpdater.instance = AppUpdater(
         u,
-        target: InstallTarget(p.join(outDir.path, '假的非剪')),
+        target: InstallTarget(p.join(outDir.path, '假的最忙场务')),
         staging: Directory(p.join(outDir.path, '放新版')),
       );
     }
@@ -140,12 +140,12 @@ void main() {
     more = Completer();
 
     // 下好了：放一份假的新版，像重新打开软件那样认出来。
-    final fake = p.join(updater.staging.path, '5.6.0', 'feijian.app');
-    for (final f in ['Contents/MacOS/feijian', 'feijian.exe', 'data/app.so']) {
+    final fake = p.join(updater.staging.path, '5.6.0', 'FilmMate.app');
+    for (final f in ['Contents/MacOS/feijian', 'FilmMate.exe', 'data/app.so']) {
       File(p.join(fake, f)).createSync(recursive: true);
     }
     File(p.join(updater.staging.path, 'ready.json'))
-        .writeAsStringSync(jsonEncode({'version': '5.6.0', 'root': p.join('5.6.0', 'feijian.app')}));
+        .writeAsStringSync(jsonEncode({'version': '5.6.0', 'root': p.join('5.6.0', 'FilmMate.app')}));
     await updater.restore();
     await shot('21h_update_ready');
     expect(find.text('5.6.0 下好了'), findsOneWidget);

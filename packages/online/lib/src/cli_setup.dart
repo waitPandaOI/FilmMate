@@ -16,8 +16,8 @@ enum CliLogin {
 
 /// 帮新用户把“用我的订阅”接通：装了没有（[CliAgentClient.locate]）、登录了没有、怎么登录。
 ///
-/// 非剪不替用户安装命令行助手（各家装法不同，有的要先装 Node），只带到官方的安装说明；
-/// 登录是打开一个终端窗口运行助手自己的登录命令，用户在弹出的浏览器里点同意，非剪不经手账号和密码。
+/// 最忙场务不替用户安装命令行助手（各家装法不同，有的要先装 Node），只带到官方的安装说明；
+/// 登录是打开一个终端窗口运行助手自己的登录命令，用户在弹出的浏览器里点同意，最忙场务不经手账号和密码。
 abstract final class CliSetup {
   /// 官方的安装说明。以后换成工具箱网站的专题页时只改这里。
   static String installUrl(CliAgentKind kind) => switch (kind) {
@@ -97,12 +97,12 @@ abstract final class CliSetup {
     final path = CliAgentClient.cliEnvironment()['PATH'] ?? '';
     return [
       '#!/bin/zsh',
-      '# 非剪：登录 ${kind.label}。登录完成后可以关掉这个窗口。',
+      '# 最忙场务：登录 ${kind.label}。登录完成后可以关掉这个窗口。',
       "export PATH='${path.replaceAll("'", r"'\''")}'",
       'cd ~',
       'clear',
-      'echo "非剪：正在打开 ${kind.label} 的登录，请按提示在浏览器里登录 ${accountName(kind)} 账号。"',
-      'echo "登录完成后回到非剪就行，这个窗口可以关掉。"',
+      'echo "最忙场务：正在打开 ${kind.label} 的登录，请按提示在浏览器里登录 ${accountName(kind)} 账号。"',
+      'echo "登录完成后回到最忙场务就行，这个窗口可以关掉。"',
       'echo',
       loginCommandLine(kind, executable),
       '',

@@ -17,7 +17,7 @@ class MainFlutterWindow: NSWindow {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
     // 与 4.0 一致的 520×590 小窗。置顶、跟随鼠标位置由 Dart 侧 DesktopWindow 处理。
-    self.title = "非丨剪"
+    self.title = "最忙场务"
     self.setContentSize(NSSize(width: 520, height: 590))
     self.center()
 
@@ -30,7 +30,7 @@ class MainFlutterWindow: NSWindow {
     super.awakeFromNib()
   }
 
-  /// 用户又点了一次非剪的图标，系统却交给了后台那份：它转告过来，这里把窗口展开、放到最前。
+  /// 用户又点了一次最忙场务的图标，系统却交给了后台那份：它转告过来，这里把窗口展开、放到最前。
   @objc private func bringToFront() {
     NSApp.unhide(nil)
     if isMiniaturized { deminiaturize(nil) }

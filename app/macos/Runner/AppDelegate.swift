@@ -11,7 +11,7 @@ class AppDelegate: FlutterAppDelegate {
   private static var activity: NSObjectProtocol?
 
   /// 后台那份请有窗口的那份到前面来（见 MainFlutterWindow），带上软件的位置，免得叫错装在别处的另一份。
-  static let showWindow = Notification.Name("com.feige177.feijian.showWindow")
+  static let showWindow = Notification.Name("com.waitpanda.changwu.showWindow")
 
   static func main() {
     if headless {

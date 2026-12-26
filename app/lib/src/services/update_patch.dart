@@ -34,7 +34,7 @@ Future<void> assembleFromPatch({
   final tmp = '$to.files';
   await extractFileToDisk(zip, tmp);
   final json = jsonDecode(File(p.join(tmp, 'manifest.json')).readAsStringSync());
-  if (json is! Map || json['format'] != 'feijian-update/0.1' || json['version'] != version) {
+  if (json is! Map || json['format'] != 'changwu-update/0.1' || json['version'] != version) {
     throw const PatchMismatch('manifest.json');
   }
   final entries = [for (final e in json['files'] as List) _Entry.parse(e as Map)];

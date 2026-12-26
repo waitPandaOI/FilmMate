@@ -76,7 +76,7 @@ void main() {
     Finder key(String k) => find.byKey(ValueKey(k));
     final stop = find.byIcon(Icons.stop_rounded);
 
-    /// 按一个键。跑的时候人切到了别的窗口，非剪就没有键盘焦点：先恢复成在前台的样子。
+    /// 按一个键。跑的时候人切到了别的窗口，最忙场务就没有键盘焦点：先恢复成在前台的样子。
     Future<void> press(LogicalKeyboardKey k) async {
       if (binding.lifecycleState != AppLifecycleState.resumed) {
         debugPrint('测试窗口不在前台：${binding.lifecycleState}');
@@ -210,7 +210,7 @@ void main() {
     await tester.tap(key('record-again'));
     await wait(0.6);
     await capture('14_再录一条');
-    // 录着切到别的窗口：空格不归非剪管，接着录；切回来空格照样能停。
+    // 录着切到别的窗口：空格不归最忙场务管，接着录；切回来空格照样能停。
     await press(LogicalKeyboardKey.space);
     await wait(3.2);
     mic.speak();

@@ -5,8 +5,8 @@ import 'package:path/path.dart' as p;
 
 /// 应用设置，存成一个 JSON 文件（取代 4.0 的 config.ini）。
 ///
-/// macOS：~/Library/Application Support/com.feige177.feijian/settings.json
-/// Windows：%APPDATA%\feijian\settings.json
+/// macOS：~/Library/Application Support/com.waitpanda.changwu/settings.json
+/// Windows：%APPDATA%\FilmMate\settings.json
 class AppSettings {
   AppSettings(this.file);
 
@@ -22,9 +22,9 @@ class AppSettings {
 
   static String defaultDirectory() {
     final env = Platform.environment;
-    if (Platform.isWindows) return p.join(env['APPDATA'] ?? env['USERPROFILE'] ?? '.', 'feijian');
-    if (Platform.isMacOS) return p.join(env['HOME'] ?? '.', 'Library', 'Application Support', 'com.feige177.feijian');
-    return p.join(env['HOME'] ?? '.', '.feijian');
+    if (Platform.isWindows) return p.join(env['APPDATA'] ?? env['USERPROFILE'] ?? '.', 'FilmMate');
+    if (Platform.isMacOS) return p.join(env['HOME'] ?? '.', 'Library', 'Application Support', 'com.waitpanda.changwu');
+    return p.join(env['HOME'] ?? '.', '.changwu');
   }
 
   Map<String, Object?> _load() {

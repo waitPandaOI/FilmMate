@@ -23,7 +23,7 @@ abstract final class DesktopWindow {
     if (window == null) return;
     _window = window;
 
-    window.title = '非丨剪 v$kAppVersion';
+    window.title = '最忙场务 v$kAppVersion';
     _lockContentSize(window, scaledWindowSize());
     window
       ..isResizable = false
@@ -37,7 +37,7 @@ abstract final class DesktopWindow {
 
   /// 更新的事写在窗口标题后面（有新版本、下到多少、下好了）：进了功能页也看得到，不挡东西。传 null 恢复。
   static void showUpdateHint(String? hint) {
-    final title = ['非丨剪 v$kAppVersion', ?hint].join(' · ');
+    final title = ['最忙场务 v$kAppVersion', ?hint].join(' · ');
     if (title == _title) return;
     _window?.title = _title = title;
   }

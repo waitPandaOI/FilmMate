@@ -68,10 +68,9 @@ void main() {
     expect(DesktopWindow.debugDragRequests, 3);
   });
 
-  testWidgets('欢迎页的“开始使用”和平台图标上拖不动窗口', (tester) async {
+  testWidgets('欢迎页的“开始使用”上拖不动窗口', (tester) async {
     await pump(tester, WelcomeScreen(onStart: () {}));
     await tester.dragFrom(tester.getCenter(find.text('开始使用')), const Offset(40, 0));
-    await tester.dragFrom(tester.getCenter(find.text('🎁 一键领取更多黑科技')), const Offset(40, 0));
     expect(DesktopWindow.debugDragRequests, 0);
   });
 

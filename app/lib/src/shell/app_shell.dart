@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerScrollEvent, PointerSignalEvent;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../features/convert/convert_page.dart';
 import '../features/filter/filter_page.dart';
 import '../features/review/review_page.dart';
+import '../features/service/service_controller.dart';
+import '../features/service/service_page.dart';
 import '../features/tidy/tidy_page.dart';
 import '../features/miyin/miyin_page.dart';
 import '../features/montage/montage_page.dart';
@@ -43,6 +47,12 @@ class _AppShellState extends State<AppShell> {
   DateTime _lastWheel = DateTime(0);
   final GlobalKey _mainKey = GlobalKey();
 
+  /// 直播服务的数据源。没接服务端时：调试构建给一个假账号方便看界面，正式构建保持未登录。
+  final _service = kDebugMode && !ServiceConfig.configured ? ServiceController.demo() : ServiceController();
+
+  /// 内容区是不是正显示服务页（服务不是功能格，单独开一层）。
+  bool _serviceOpen = false;
+
   /// 4.0：鼠标滚轮在窗口内上下滚动即可切换功能。
   /// 触控板滑动在 Flutter 里是平移手势，不会触发这里，避免误切换。
   /// 通过 pointerSignalResolver 认领：滚轮落在能滚动的列表/文本框上时由它们滚动，不切页。
@@ -61,8 +71,34 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _select(int index) {
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _serviceOpen = false;
+    });
     AppShell.activeModule.value = modules[index].id;
+  }
+
+  /// 打开站点上的页面（下单、充值、订单、网页版）。没配地址时只提示一句，不弹浏览器。
+  Future<void> _openServiceWeb(Uri? uri) async {
+    if (uri == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content: Text('直播服务还没接服务端：构建时用 --dart-define=CHANGWU_SERVICE_URL=https://你的站点 打进去'),
+          duration: Duration(seconds: 6),
+        ),
+      );
+      return;
+    }
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  /// 未登录时点账号行：调试构建直接切到假账号看效果，正式构建打开网页版扫码登录。
+  void _signInService() {
+    if (!ServiceConfig.configured && kDebugMode) {
+      _service.signInForDemo();
+      return;
+    }
+    _openServiceWeb(ServiceConfig.uri('/service'));
   }
 
   @override
@@ -99,17 +135,33 @@ class _AppShellState extends State<AppShell> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    BatchProgressBar(engine: widget.engine),
+                    Row(
+                      children: [
+                        Expanded(child: BatchProgressBar(engine: widget.engine)),
+                        const SizedBox(width: 8),
+                        ServiceEntryChip(
+                          controller: _service,
+                          open: _serviceOpen,
+                          onTap: () => setState(() => _serviceOpen = !_serviceOpen),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 8),
                     _ModuleGrid(selected: _index, onSelected: _select),
                     const SizedBox(height: 20),
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: IndexedStack(
-                          index: _index,
-                          sizing: StackFit.expand,
-                          children: [
+                        child: _serviceOpen
+                            ? ServicePage(
+                                controller: _service,
+                                onOpenWeb: _openServiceWeb,
+                                onSignIn: _signInService,
+                              )
+                            : IndexedStack(
+                                index: _index,
+                                sizing: StackFit.expand,
+                                children: [
                             for (final (i, m) in modules.indexed)
                               ActivePage(
                                 active: i == _index,
